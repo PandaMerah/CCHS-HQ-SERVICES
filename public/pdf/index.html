@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF Tools — Careclinics Healthcare Services (BentoPDF)</title>
+  <title>PDF Tools — Careclinics Healthcare Services </title>
   <link rel="icon" type="image/svg+xml" href="/images/acme-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,13 +13,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg-dark: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-hover: #26354d;
-      --cc-navy: #112349;
+      --bg-dark: #0c1936;
+      --bg-card: #13254c;
+      --bg-card-hover: #193164;
+      --cc-navy: #0c1936;
       --cc-blue: #1863dc;
       --cc-sky: #8ed1fc;
-      --border: #334155;
+      --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -508,7 +508,7 @@
       </span>
       <a href="/" class="nav-pill">← Staff Portal</a>
       <a href="/meeting/input.html" class="nav-pill" data-service-link="departmentUpdate" data-default-text="📝 Dept Update">📝 Dept Update</a>
-      <a href="/booking/" class="nav-pill" data-service-link="roomBooking" data-default-text="📅 Room Booking">📅 Room Booking</a>
+      <a href="/booking/" class="nav-pill" data-service-link="roomBooking" data-default-text="📅 Meeting Room Booking">📅 Meeting Room Booking</a>
       <a href="/login.html" class="nav-pill" id="pdfAdminNavLink">🔒 Admin Login</a>
     </div>
   </nav>
@@ -549,7 +549,7 @@
         <div>© 2026 Careclinics Healthcare Services. Internal use only.</div>
       </div>
     </div>
-    <div>BentoPDF Self-Hosted Engine v2.8 • Zero-Upload Browser Processing</div>
+    <div>Secure PDF Tools • Zero-Upload Browser Processing</div>
   </footer>
 
   <script type="module">
@@ -560,7 +560,7 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const DEFAULT_PDF_NOTICE = 'Administrators have temporarily disabled BentoPDF Studio.';
+    const DEFAULT_PDF_NOTICE = 'Administrators have temporarily disabled Secure PDF Tools.';
     const DEFAULT_GENERIC_NOTICE = 'Currently unavailable — temporarily disabled by administrator.';
 
     const TOOLS = [
@@ -673,7 +673,7 @@
         const info = document.createElement('div');
         const title = document.createElement('div');
         title.className = 'service-banner-title';
-        title.textContent = '⛔ BentoPDF Studio is Currently Unavailable';
+        title.textContent = '⛔ Secure PDF Tools is Currently Unavailable';
         const desc = document.createElement('div');
         desc.className = 'service-banner-text';
         desc.textContent = noticeText;
@@ -695,7 +695,7 @@
         const info = document.createElement('div');
         const title = document.createElement('div');
         title.className = 'service-banner-title';
-        title.textContent = 'Admin Awareness: BentoPDF Studio is currently DISABLED for regular staff.';
+        title.textContent = 'Admin Awareness: Secure PDF Tools is currently DISABLED for regular staff.';
         const desc = document.createElement('div');
         desc.className = 'service-banner-text';
         desc.textContent = `Staff notice: ${noticeText} — As an Administrator, all 12 PDF tools remain available to you.`;
@@ -1982,7 +1982,7 @@
         pdfDoc.setAuthor(author);
         pdfDoc.setSubject(subject);
         pdfDoc.setCreator(creator);
-        pdfDoc.setProducer('Careclinics BentoPDF Engine');
+        pdfDoc.setProducer('Careclinics Secure PDF Tools');
         const bytes = await pdfDoc.save();
         if (session !== activeToolSession) return;
         downloadBytes(bytes, 'Careclinics-Metadata.pdf');

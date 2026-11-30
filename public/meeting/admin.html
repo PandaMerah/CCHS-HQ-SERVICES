@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="/images/acme-logo.svg">
     <style>
         :root {
-            --cc-navy: #112349;
+            --cc-navy: #0c1936;
             --cc-blue: #1863dc;
             --cc-light-bg: #f0f4f8;
             --cc-border: #d1d5db;
@@ -180,7 +180,20 @@
             color: #0369a1;
             border: 1px solid #bae6fd;
         }
-    </style>
+    
+        /* ===== Unified HQ dark theme (matches portal, admin, booking, PDF) ===== */
+        :root { --cc-light-bg: #0c1936; --cc-border: rgba(255,255,255,0.12); --cc-navy: #8ed1fc; }
+        body { background-color: #0c1936 !important; color: #f8fafc !important; }
+        .nav-pill { background: #13254c !important; color: #f8fafc !important; border: 1px solid rgba(255,255,255,0.12) !important; }
+        .nav-pill:hover { background: #1863dc !important; color: #fff !important; }
+        .card-panel, .container, .panel, .section, .login-card { background: #13254c !important; border: 1px solid rgba(255,255,255,0.12) !important; box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important; color: #f8fafc; }
+        .history-box { background: #0c1936 !important; border-color: rgba(255,255,255,0.12) !important; color: #e2e8f0; }
+        h1, h2, h3, h4, label { color: #f8fafc !important; }
+        input[type="text"], input[type="date"], input[type="password"], select, textarea { background: #0c1936 !important; color: #f8fafc !important; border: 1px solid rgba(255,255,255,0.18) !important; }
+        input::placeholder, textarea::placeholder { color: #94a3b8; }
+        .preview-tv-card h1, .preview-tv-card h2, .preview-tv-card h3, .preview-tv-card h4, .preview-tv-card label { color: #112349 !important; }
+        button { background: #1863dc; color: #fff; }
+        button:hover { background: #1450b8; }    </style>
 </head>
 <body>
     <div class="top-nav">

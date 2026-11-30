@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Care Clinics - Submit Weekly Update</title>
+    <title>Care Clinics - Carehub Department Update</title>
     <link rel="icon" type="image/svg+xml" href="/images/acme-logo.svg">
     <style>
         :root {
-            --cc-navy: #112349;
+            --cc-navy: #0c1936;
             --cc-blue: #1863dc;
             --cc-light-bg: #f0f4f8;
             --cc-border: #d1d5db;
@@ -247,7 +247,20 @@
             background: #e5e7eb;
             color: #6b7280;
         }
-    </style>
+    
+        /* ===== Unified HQ dark theme (matches portal, admin, booking, PDF) ===== */
+        :root { --cc-light-bg: #0c1936; --cc-border: rgba(255,255,255,0.12); --cc-navy: #8ed1fc; }
+        body { background-color: #0c1936 !important; color: #f8fafc !important; }
+        .nav-pill { background: #13254c !important; color: #f8fafc !important; border: 1px solid rgba(255,255,255,0.12) !important; }
+        .nav-pill:hover { background: #1863dc !important; color: #fff !important; }
+        .card-panel, .container, .panel, .section, .login-card { background: #13254c !important; border: 1px solid rgba(255,255,255,0.12) !important; box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important; color: #f8fafc; }
+        .history-box { background: #0c1936 !important; border-color: rgba(255,255,255,0.12) !important; color: #e2e8f0; }
+        h1, h2, h3, h4, label { color: #f8fafc !important; }
+        input[type="text"], input[type="date"], input[type="password"], select, textarea { background: #0c1936 !important; color: #f8fafc !important; border: 1px solid rgba(255,255,255,0.18) !important; }
+        input::placeholder, textarea::placeholder { color: #94a3b8; }
+        .preview-tv-card h1, .preview-tv-card h2, .preview-tv-card h3, .preview-tv-card h4, .preview-tv-card label { color: #112349 !important; }
+        button { background: #1863dc; color: #fff; }
+        button:hover { background: #1450b8; }    </style>
 </head>
 <body>
     <div class="top-nav">
@@ -258,7 +271,7 @@
         <div class="top-nav-links" id="inputNavLinks">
             <a href="/" class="nav-pill">← Staff Portal</a>
             <a href="/booking/" class="nav-pill" data-service-link="roomBooking" data-default-text="📅 Book Room">📅 Book Room</a>
-            <a href="/pdf/" class="nav-pill" data-service-link="pdfStudio" data-default-text="📄 BentoPDF">📄 BentoPDF</a>
+            <a href="/pdf/" class="nav-pill" data-service-link="pdfStudio" data-default-text="📄 Secure PDF Tools">📄 Secure PDF Tools</a>
             <a href="/login.html?redirect=/meeting/admin.html" class="nav-pill">🔒 Admin Login</a>
         </div>
     </div>
@@ -270,7 +283,7 @@
         <div class="card-panel" id="inputFormPanel">
             <div class="header">
                 <div>
-                    <h2>Submit Department Update</h2>
+                    <h2>Carehub Department Update</h2>
                     <span style="color: #6b7280;">Care Clinics Weekly Alignment</span>
                 </div>
             </div>
@@ -285,7 +298,7 @@
                 <select id="historyDropdown" onchange="populateFromHistory()"></select>
             </div>
 
-            <label>Weekly Update Text:</label>
+            <label>What is your department update this week?</label>
             <textarea id="updateText" rows="5" placeholder="Enter your department's weekly update..." oninput="updatePreview()"></textarea>
 
             <label>Department Specific Question (For Q&A):</label>

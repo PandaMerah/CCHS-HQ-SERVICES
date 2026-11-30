@@ -653,12 +653,12 @@
         </div>
       </div>
 
-      <!-- 6. BentoPDF Studio -->
+      <!-- 6. Secure PDF Tools -->
       <div class="service-card">
         <div class="service-top">
           <div class="service-icon" style="background: rgba(14, 165, 233, 0.22); color: #38bdf8;">📄</div>
           <div>
-            <div class="service-name">BentoPDF Studio</div>
+            <div class="service-name">Secure PDF Tools</div>
             <p class="service-desc">100% browser-based private PDF toolkit: Merge, Split, Organize, Sign & Stamp, Watermark, Convert.</p>
           </div>
         </div>
@@ -698,7 +698,7 @@
       <div style="margin-bottom:14px; font-size:0.86rem; color:var(--cc-muted);">
         Multiple staff can share their screen & audio simultaneously at <code>/display/?mode=share</code>. Select <strong>one presenter</strong> below to broadcast live to the HQ TV Receiver.
       </div>
-      <div id="adminPresenterQueue" class="booking-admin-list"></div>
+      <div id="adminPresenterQueue" class="booking-admin-list" style="max-height:560px; overflow-y:auto; padding-right:6px;"></div>
     </section>
 
     <!-- Section 2: Admin Room Booking Control Center (Update & Delete Existing/Upcoming Bookings) -->
@@ -717,9 +717,9 @@
         </div>
         <div class="filter-group">
           <select id="adminRoomFilter">
-            <option value="ALL">All HQ Rooms</option>
+            <option value="ALL">All meeting rooms</option>
           </select>
-          <select id="adminScopeFilter">
+          <input type="date" id="adminDateFilter" title="Pick a date" /><button type="button" class="btn-edit" id="adminDateAll" title="Show every date">All dates</button><select id="adminScopeFilter" style="display:none">
             <option value="ALL">All Existing & Upcoming</option>
             <option value="UPCOMING">Today & Upcoming Only</option>
             <option value="TODAY">Today Only</option>
@@ -728,7 +728,7 @@
         </div>
       </div>
 
-      <div id="adminBookingList" class="booking-admin-list"></div>
+      <div id="adminBookingList" class="booking-admin-list" style="max-height:560px; overflow-y:auto; padding-right:6px;"></div>
     </section>
 
     <!-- Section 2B: Admin HQ Meeting Rooms Customization (Quantity, Names, Details) -->
@@ -779,7 +779,7 @@
         </div>
       </form>
 
-      <div id="adminRoomsList" class="booking-admin-list"></div>
+      <div id="adminRoomsList" class="booking-admin-list" style="max-height:560px; overflow-y:auto; padding-right:6px;"></div>
     </section>
 
     <!-- Section 3: Admin Security & Credentials Management -->
@@ -930,14 +930,14 @@
       const SERVICE_TOGGLE_DEFS = [
         {
           key: 'departmentUpdate',
-          label: 'Submit Department Update',
+          label: 'Carehub Department Update',
           route: '/meeting/input.html',
           icon: '📝',
           desc: 'Staff weekly/monthly department alignment update & Q&A submission form.'
         },
         {
           key: 'roomBooking',
-          label: 'Book HQ Meeting Room',
+          label: 'Carehub Meeting Room Booking',
           route: '/booking/',
           icon: '📅',
           desc: 'HQ room availability schedule, reservations, and WhatsApp/Outlook confirmations.'
@@ -951,7 +951,7 @@
         },
         {
           key: 'pdfStudio',
-          label: 'BentoPDF Studio (12 PDF Tools)',
+          label: 'Secure PDF Tools (12 tools)',
           route: '/pdf/',
           icon: '📄',
           desc: 'All 12 browser-based PDF tools and Staff Portal Quick BentoPDF shortcuts.'
@@ -1291,7 +1291,10 @@
         if (roomFilter !== 'ALL') {
           list = list.filter(b => b.roomId === roomFilter);
         }
-        if (scopeFilter === 'TODAY') {
+        const dateFilter = document.getElementById('adminDateFilter').value;
+        if (dateFilter) {
+          list = list.filter(b => b.date === dateFilter);
+        } else if (scopeFilter === 'TODAY') {
           list = list.filter(b => b.date === todayStr);
         } else if (scopeFilter === 'UPCOMING') {
           list = list.filter(b => b.date >= todayStr);
@@ -1309,7 +1312,7 @@
 
         const container = document.getElementById('adminBookingList');
         if (list.length === 0) {
-          container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--cc-muted);">No room reservations match the current filter.</div>`;
+          container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--cc-muted);">No bookings for this date and room. Pick another date or click "All dates".</div>`;
           return;
         }
 
@@ -1453,6 +1456,9 @@
 
       document.getElementById('adminRoomFilter').addEventListener('change', renderAdminBookings);
       document.getElementById('adminScopeFilter').addEventListener('change', renderAdminBookings);
+      document.getElementById('adminDateFilter').value = todayStr;
+      document.getElementById('adminDateFilter').addEventListener('change', renderAdminBookings);
+      document.getElementById('adminDateAll').addEventListener('click', () => { document.getElementById('adminDateFilter').value = ''; renderAdminBookings(); });
       document.getElementById('adminSearchBooking').addEventListener('input', renderAdminBookings);
 
       window.openEditModal = (bookingId) => {
