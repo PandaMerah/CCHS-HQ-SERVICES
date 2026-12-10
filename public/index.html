@@ -984,8 +984,8 @@
     <div class="uptime-modal-backdrop" id="uptimeScriptModal" hidden>
       <div class="uptime-modal">
         <h3>24/7 Queue PC Heartbeat Script</h3>
-        <p class="uptime-modal-hint">Run this on each clinic's 24/7 queue management PC (replace <code>CLN-001</code> and token). No DuckDNS or port forwarding needed.</p>
-        <label style="font-size:0.8rem;color:#94a3b8;">Windows PowerShell (loop every 60s):</label>
+        <p class="uptime-modal-hint">Run this on each clinic's 24/7 queue management PC. It automatically registers the PC on the cluster (using its PC name, or replace <code>$env:COMPUTERNAME</code> with e.g. <code>CLN-001</code>) — no token or DuckDNS needed.</p>
+        <label style="font-size:0.8rem;color:#94a3b8;">Windows PowerShell (auto-registers &amp; pings every 60s):</label>
         <pre class="uptime-code" id="scriptPowershell"></pre>
         <label style="font-size:0.8rem;color:#94a3b8;margin-top:0.75rem;display:block;">Linux / Cron (every minute):</label>
         <pre class="uptime-code" id="scriptCurl"></pre>
@@ -1579,9 +1579,9 @@
     document.getElementById('btnShowAgentScript').addEventListener('click', () => {
       const base = location.origin;
       document.getElementById('scriptPowershell').textContent =
-        `while ($true) { try { Invoke-RestMethod "${base}/api/uptime?action=heartbeat&id=CLN-001&token=YOUR_TOKEN" | Out-Null } catch {}; Start-Sleep -Seconds 60 }`;
+        `while ($true) { try { Invoke-RestMethod "${base}/api/uptime?action=heartbeat&id=$env:COMPUTERNAME" | Out-Null } catch {}; Start-Sleep -Seconds 60 }`;
       document.getElementById('scriptCurl').textContent =
-        `* * * * * curl -fsS "${base}/api/uptime?action=heartbeat&id=CLN-001&token=YOUR_TOKEN" >/dev/null 2>&1`;
+        `* * * * * curl -fsS "${base}/api/uptime?action=heartbeat&id=$(hostname)" >/dev/null 2>&1`;
       document.getElementById('uptimeScriptModal').hidden = false;
     });
 

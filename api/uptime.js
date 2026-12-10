@@ -8,7 +8,44 @@ const crypto = require('crypto');
 
 const DATA_FILE = path.join(process.cwd(), 'data', 'uptime-monitors.json');
 const FALLBACK_FILE = path.join(os.tmpdir(), 'cchs_uptime_monitors.json');
+const FIREBASE_RTDB_URL = process.env.FIREBASE_DATABASE_URL || 'https://cchsmeetingdashboard-default-rtdb.asia-southeast1.firebasedatabase.app';
 const MAX_HISTORY = 30;
+
+function firebaseRequest(method, bodyObj = null, timeoutMs = 3500) {
+  return new Promise((resolve) => {
+    if (!FIREBASE_RTDB_URL || FIREBASE_RTDB_URL === 'disabled' || process.env.CCHS_DISABLE_FIREBASE_HYDRATION === '1') {
+      return resolve(null);
+    }
+    let settled = false;
+    const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
+    try {
+      const secret = process.env.FIREBASE_DATABASE_SECRET || process.env.FIREBASE_AUTH_TOKEN || '';
+      const baseUrl = FIREBASE_RTDB_URL.replace(/\/+$/, '');
+      const targetUrl = `${baseUrl}/uptimeMonitors.json${secret ? `?auth=${encodeURIComponent(secret)}` : ''}`;
+      const parsed = new URL(targetUrl);
+      const client = parsed.protocol === 'http:' ? http : https;
+      const bodyStr = bodyObj ? JSON.stringify(bodyObj) : null;
+      const req = client.request({
+        hostname: parsed.hostname,
+        port: parsed.port || undefined,
+        path: parsed.pathname + parsed.search,
+        method,
+        headers: bodyStr ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(bodyStr) } : {},
+        timeout: timeoutMs
+      }, (res) => {
+        let raw = '';
+        res.on('data', (c) => { raw += c; });
+        res.on('end', () => {
+          try { finish(raw ? JSON.parse(raw) : null); } catch (_) { finish(null); }
+        });
+      });
+      req.on('timeout', () => { try { req.destroy(); } catch (_) {} finish(null); });
+      req.on('error', () => finish(null));
+      if (bodyStr) req.write(bodyStr);
+      req.end();
+    } catch (_) { finish(null); }
+  });
+}
 
 function ensureStore() {
   try {
@@ -26,21 +63,28 @@ function ensureStore() {
   }
 }
 
-function readStore() {
+async function readStore() {
+  const remote = await firebaseRequest('GET');
+  if (remote && Array.isArray(remote.monitors)) {
+    try {
+      const file = ensureStore();
+      fs.writeFileSync(file, JSON.stringify(remote, null, 2), 'utf8');
+    } catch (_) {}
+    return remote;
+  }
   const file = ensureStore();
   try {
     const raw = fs.readFileSync(file, 'utf8');
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.monitors)) return parsed;
-  } catch (e) {
-    // ignore parse error and reset
-  }
+  } catch (e) {}
   return { monitors: [] };
 }
 
-function writeStore(data) {
+async function writeStore(data) {
   const file = ensureStore();
   fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
+  await firebaseRequest('PUT', data);
 }
 
 function pushHistory(monitor, status, latencyMs, timestamp) {
@@ -128,7 +172,7 @@ function checkActiveTarget(target, timeoutMs = 8000) {
 }
 
 async function runActiveChecks(targetId = null) {
-  const store = readStore();
+  const store = await readStore();
   const now = Date.now();
   const targets = store.monitors.filter(
     (m) => m.mode === 'active' && (!targetId || m.id === targetId)
@@ -147,7 +191,7 @@ async function runActiveChecks(targetId = null) {
     })
   );
 
-  writeStore(store);
+  await writeStore(store);
   return store;
 }
 
@@ -207,10 +251,10 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    const store = readStore();
+    const store = await readStore();
     const now = Date.now();
     if (evaluateHeartbeatTimeouts(store.monitors, now)) {
-      writeStore(store);
+      await writeStore(store);
     }
     return res.status(200).json({
       monitors: store.monitors,
@@ -233,7 +277,7 @@ module.exports = async function handler(req, res) {
   if (action === 'provision') {
     const count = Math.min(250, Math.max(1, Number(body.count) || 1));
     const mode = body.mode === 'active' ? 'active' : 'heartbeat';
-    const store = readStore();
+    const store = await readStore();
     const existingCodes = new Set(store.monitors.map((m) => (m.code || '').toUpperCase()));
     let seq = store.monitors.length + 1;
     const created = [];
@@ -257,7 +301,7 @@ module.exports = async function handler(req, res) {
       seq++;
     }
 
-    writeStore(store);
+    await writeStore(store);
     return res.status(200).json({
       ok: true,
       createdCount: created.length,
@@ -269,7 +313,7 @@ module.exports = async function handler(req, res) {
   if (action === 'update') {
     const id = String(body.id || '').trim();
     if (!id) return res.status(400).json({ error: 'Monitor id is required' });
-    const store = readStore();
+    const store = await readStore();
     const monitor = store.monitors.find((m) => m.id === id);
     if (!monitor) return res.status(404).json({ error: 'Monitor not found' });
 
@@ -289,7 +333,7 @@ module.exports = async function handler(req, res) {
       monitor.target = body.target.trim();
     }
 
-    writeStore(store);
+    await writeStore(store);
     return res.status(200).json({ ok: true, monitor, summary: buildSummary(store.monitors) });
   }
 
@@ -297,7 +341,7 @@ module.exports = async function handler(req, res) {
     const name = String(body.name || '').trim();
     if (!name) return res.status(400).json({ error: 'Clinic name is required' });
 
-    const store = readStore();
+    const store = await readStore();
     const code = String(body.code || '').trim() || `CLN-${String(store.monitors.length + 1).padStart(3, '0')}`;
     const mode = body.mode === 'active' ? 'active' : 'heartbeat';
     const monitor = {
@@ -319,7 +363,7 @@ module.exports = async function handler(req, res) {
     };
 
     store.monitors.push(monitor);
-    writeStore(store);
+    await writeStore(store);
     return res.status(200).json({ ok: true, monitor, summary: buildSummary(store.monitors) });
   }
 
@@ -327,7 +371,7 @@ module.exports = async function handler(req, res) {
     const items = Array.isArray(body.clinics) ? body.clinics : [];
     if (items.length === 0) return res.status(400).json({ error: 'No clinics provided' });
 
-    const store = readStore();
+    const store = await readStore();
     const added = [];
     for (const item of items) {
       const name = String(item.name || '').trim();
@@ -354,19 +398,19 @@ module.exports = async function handler(req, res) {
       store.monitors.push(monitor);
       added.push(monitor);
     }
-    writeStore(store);
+    await writeStore(store);
     return res.status(200).json({ ok: true, addedCount: added.length, summary: buildSummary(store.monitors) });
   }
 
   if (action === 'delete') {
     const id = String(body.id || '').trim();
-    const store = readStore();
+    const store = await readStore();
     const before = store.monitors.length;
     store.monitors = store.monitors.filter((m) => m.id !== id);
     if (store.monitors.length === before) {
       return res.status(404).json({ error: 'Monitor not found' });
     }
-    writeStore(store);
+    await writeStore(store);
     return res.status(200).json({ ok: true, summary: buildSummary(store.monitors) });
   }
 
@@ -382,22 +426,29 @@ module.exports = async function handler(req, res) {
   return res.status(400).json({ error: 'Unknown action' });
 };
 
-function handleHeartbeat(req, res, payload) {
-  const idOrCode = String(payload.id || payload.clinicId || '').trim().toLowerCase();
+async function handleHeartbeat(req, res, payload) {
+  const rawId = String(payload.id || payload.clinicId || '').trim();
+  const idOrCode = rawId.toLowerCase();
   if (!idOrCode) {
     return res.status(400).json({ error: 'Missing clinic id or code' });
   }
 
-  const store = readStore();
-  const monitor = store.monitors.find(
+  const store = await readStore();
+  let monitor = store.monitors.find(
     (m) => m.id.toLowerCase() === idOrCode || (m.code && m.code.toLowerCase() === idOrCode)
   );
 
+  // Auto-register unknown clinic node on first heartbeat so 200 clinics can self-onboard
   if (!monitor) {
-    return res.status(404).json({ error: 'Clinic monitor not found' });
-  }
-
-  if (monitor.token && payload.token && payload.token !== monitor.token) {
+    monitor = createMonitorRecord({
+      name: `Clinic Node (${rawId})`,
+      code: rawId.toUpperCase(),
+      mode: 'heartbeat',
+      target: '',
+      group: 'Auto-Registered'
+    });
+    store.monitors.push(monitor);
+  } else if (monitor.token && payload.token && payload.token !== 'YOUR_TOKEN' && payload.token !== monitor.token) {
     return res.status(403).json({ error: 'Invalid heartbeat token' });
   }
 
@@ -411,7 +462,7 @@ function handleHeartbeat(req, res, payload) {
     monitor.latencyMs = Math.round(payload.latencyMs);
   }
   pushHistory(monitor, 'up', monitor.latencyMs, now);
-  writeStore(store);
+  await writeStore(store);
 
   return res.status(200).json({
     ok: true,
