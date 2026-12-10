@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const apiDataHandler = require('./api/data.js');
 const apiAuthHandler = require('./api/auth.js');
+const apiUptimeHandler = require('./api/uptime.js');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -74,6 +75,9 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/auth') {
     return invokeServerlessHandler(apiAuthHandler, req, res);
   }
+  if (pathname === '/api/uptime') {
+    return invokeServerlessHandler(apiUptimeHandler, req, res);
+  }
 
   let targetRel = ROUTE_ALIASES[pathname] || pathname;
   let filePath = path.join(PUBLIC_DIR, targetRel);
@@ -115,4 +119,11 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`6. Remote Display Service    : http://localhost:${PORT}/display/`);
   console.log(`7. BentoPDF Toolkit Suite    : http://localhost:${PORT}/pdf/`);
   console.log(`=============================================================`);
+
+  // Background active monitor checks every 60s
+  setInterval(() => {
+    if (typeof apiUptimeHandler.runActiveChecks === 'function') {
+      apiUptimeHandler.runActiveChecks().catch(() => {});
+    }
+  }, 60000);
 });

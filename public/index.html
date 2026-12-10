@@ -843,6 +843,222 @@
       </div>
     </section>
 
+    <!-- Clinic Internet Monitoring Section (Cluster NOC Style) -->
+    <div class="section-header" style="margin-top: 2.5rem;">
+      <div class="section-title">🌐 Clinic Internet Monitoring</div>
+      <div class="uptime-summary-pills" id="uptimeSummaryPills">
+        <span class="uptime-pill total">Total: <strong id="uptimeTotal">0</strong></span>
+        <span class="uptime-pill up">● Online: <strong id="uptimeUp">0</strong></span>
+        <span class="uptime-pill down">● Offline: <strong id="uptimeDown">0</strong></span>
+        <span class="uptime-pill pending">● Pending: <strong id="uptimePending">0</strong></span>
+      </div>
+    </div>
+
+    <section class="noc-dashboard" id="clinicInternetMonitoring">
+      <!-- Quick Provisioning & Filter Toolbar -->
+      <div class="uptime-toolbar">
+        <div class="uptime-filters">
+          <input type="text" id="uptimeSearch" class="uptime-input" placeholder="Search or filter nodes..." />
+          <select id="uptimeStatusFilter" class="uptime-select">
+            <option value="all">All Status</option>
+            <option value="up">Online (Green)</option>
+            <option value="down">Offline (Red)</option>
+            <option value="pending">Pending (Amber)</option>
+          </select>
+          <button type="button" class="uptime-btn secondary" id="btnToggleView" title="Switch between Cluster Dots and List">☰ List View</button>
+        </div>
+        <div class="uptime-actions">
+          <span class="noc-quick-label">Quick Add:</span>
+          <button type="button" class="uptime-btn primary" onclick="provisionClinics(1)">+1 Node</button>
+          <button type="button" class="uptime-btn primary" onclick="provisionClinics(10)">+10</button>
+          <button type="button" class="uptime-btn primary" onclick="provisionClinics(50)">+50</button>
+          <button type="button" class="uptime-btn primary" onclick="provisionClinics(200)">+200</button>
+          <button type="button" class="uptime-btn secondary" id="btnShowAgentScript">📋 PC Script</button>
+          <button type="button" class="uptime-btn secondary" id="btnCheckActiveNow">🔄 Check Active</button>
+        </div>
+      </div>
+
+      <!-- Top 2x2 Cluster KPI Grid (Site24x7 NOC Style) -->
+      <div class="noc-kpi-grid">
+        <div class="noc-kpi-card">
+          <div class="noc-kpi-title">Clinic Network Cluster</div>
+          <div class="noc-kpi-sub">Availability</div>
+          <div class="noc-kpi-big green" id="nocAvailPct">100%</div>
+          <div class="noc-kpi-foot">All 200+ Clinic Branches</div>
+        </div>
+        <div class="noc-kpi-card">
+          <div class="noc-kpi-title">Online Clinics (Up)</div>
+          <div class="noc-kpi-sub">Connected</div>
+          <div class="noc-kpi-big green" id="nocOnlineCount">0</div>
+          <div class="noc-kpi-foot" id="nocOnlineFoot">0 Heartbeat · 0 Active</div>
+        </div>
+        <div class="noc-kpi-card">
+          <div class="noc-kpi-title">Offline / Unassigned</div>
+          <div class="noc-kpi-sub">Attention Needed</div>
+          <div class="noc-kpi-big" id="nocOfflineCount" style="color:#fb7185;">0</div>
+          <div class="noc-kpi-foot" id="nocOfflineFoot">0 Down · 0 Pending</div>
+        </div>
+        <div class="noc-kpi-card noc-chart-card">
+          <div class="noc-kpi-title" style="text-align:left;">Availability Timeline</div>
+          <div class="noc-chart-wrap" id="nocChartWrap">
+            <svg viewBox="0 0 320 90" preserveAspectRatio="none" class="noc-svg">
+              <line x1="28" y1="10" x2="315" y2="10" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <line x1="28" y1="45" x2="315" y2="45" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <line x1="28" y1="80" x2="315" y2="80" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+              <text x="24" y="14" fill="#94a3b8" font-size="8" text-anchor="end">100</text>
+              <text x="24" y="48" fill="#94a3b8" font-size="8" text-anchor="end">50</text>
+              <text x="24" y="82" fill="#94a3b8" font-size="8" text-anchor="end">0</text>
+              <polygon id="nocChartArea" fill="rgba(34, 197, 94, 0.85)" points="28,80 28,10 315,10 315,80"></polygon>
+            </svg>
+          </div>
+          <div class="noc-chart-labels">
+            <span>Last 30 Checks</span>
+            <span id="nocChartNow">Live</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Cluster Matrix: Monitors of All Clinic Branches -->
+      <div class="noc-matrix-card">
+        <div class="noc-matrix-header">
+          <div class="noc-matrix-title">
+            Monitors of All Clinic Branches <span class="noc-live-badge">Live</span>
+          </div>
+          <div class="noc-matrix-hint">Click any dot to rename &amp; label clinic · Hover to inspect</div>
+        </div>
+        <div class="noc-dot-matrix" id="uptimeMatrix">
+          <div class="uptime-empty">No clinic nodes yet. Click <strong>+10</strong> or <strong>+200</strong> above to provision nodes, then click any dot to rename it.</div>
+        </div>
+        <div class="uptime-list-view" id="uptimeListView" hidden></div>
+      </div>
+    </section>
+
+    <!-- Floating Hover Tooltip -->
+    <div class="noc-tooltip" id="nocTooltip" hidden></div>
+
+    <!-- Node Rename & Inspect Modal -->
+    <div class="uptime-modal-backdrop" id="uptimeEditModal" hidden>
+      <div class="uptime-modal">
+        <h3>Rename &amp; Label Clinic Node</h3>
+        <input type="hidden" id="editNodeId" />
+        <div class="uptime-form-group">
+          <label>Clinic Name (Label)</label>
+          <input type="text" id="editNodeName" class="uptime-input" placeholder="e.g. CCHS Taman Tun" />
+        </div>
+        <div class="uptime-form-group">
+          <label>Branch Code</label>
+          <input type="text" id="editNodeCode" class="uptime-input" placeholder="e.g. CLN-001" />
+        </div>
+        <div class="uptime-form-group">
+          <label>Cluster / Region Group</label>
+          <input type="text" id="editNodeGroup" class="uptime-input" placeholder="e.g. Klang Valley, Northern, Southern" />
+        </div>
+        <div class="uptime-form-group">
+          <label>Monitor Mode</label>
+          <select id="editNodeMode" class="uptime-select">
+            <option value="heartbeat">Heartbeat (Push from 24/7 Queue PC)</option>
+            <option value="active">Active (HQ pings DuckDNS / IP / URL)</option>
+          </select>
+        </div>
+        <div class="uptime-form-group" id="editNodeTargetGroup" hidden>
+          <label>Target URL or Host:Port</label>
+          <input type="text" id="editNodeTarget" class="uptime-input" placeholder="https://clinic1.duckdns.org or 203.0.113.10:8080" />
+        </div>
+        <div class="uptime-form-group" id="editNodeHbGroup">
+          <label>Heartbeat URL (for this clinic's 24/7 PC)</label>
+          <div style="display:flex;gap:0.4rem;">
+            <input type="text" id="editNodeHbUrl" class="uptime-input" readonly style="flex:1;font-family:monospace;font-size:0.75rem;color:#34d399;" />
+            <button type="button" class="uptime-btn secondary" id="btnCopyNodeHb">Copy</button>
+          </div>
+        </div>
+        <div class="uptime-modal-actions" style="justify-content:space-between;">
+          <button type="button" class="uptime-btn" style="background:rgba(244,63,94,0.2);color:#fb7185;" id="btnDeleteNode">Delete Node</button>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="uptime-btn secondary" onclick="closeUptimeModal('uptimeEditModal')">Cancel</button>
+            <button type="button" class="uptime-btn primary" id="btnSaveNodeEdit">Save Label</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="uptime-modal-backdrop" id="uptimeScriptModal" hidden>
+      <div class="uptime-modal">
+        <h3>24/7 Queue PC Heartbeat Script</h3>
+        <p class="uptime-modal-hint">Run this on each clinic's 24/7 queue management PC (replace <code>CLN-001</code> and token). No DuckDNS or port forwarding needed.</p>
+        <label style="font-size:0.8rem;color:#94a3b8;">Windows PowerShell (loop every 60s):</label>
+        <pre class="uptime-code" id="scriptPowershell"></pre>
+        <label style="font-size:0.8rem;color:#94a3b8;margin-top:0.75rem;display:block;">Linux / Cron (every minute):</label>
+        <pre class="uptime-code" id="scriptCurl"></pre>
+        <div class="uptime-modal-actions">
+          <button type="button" class="uptime-btn primary" onclick="closeUptimeModal('uptimeScriptModal')">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .uptime-summary-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .uptime-pill { font-size: 0.8rem; padding: 0.25rem 0.65rem; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; }
+      .uptime-pill.up { color: #34d399; border-color: rgba(52,211,153,0.3); background: rgba(16,185,129,0.12); }
+      .uptime-pill.down { color: #fb7185; border-color: rgba(251,113,133,0.3); background: rgba(244,63,94,0.12); }
+      .uptime-pill.pending { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(245,158,11,0.12); }
+      .noc-dashboard { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2.5rem; }
+      .uptime-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; background: #111827; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.75rem 1rem; }
+      .uptime-filters, .uptime-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+      .noc-quick-label { font-size: 0.78rem; color: #94a3b8; margin-right: 0.2rem; }
+      .uptime-input, .uptime-select { background: #0b1120; border: 1px solid rgba(255,255,255,0.14); color: #f8fafc; border-radius: 7px; padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+      .uptime-btn { border: none; border-radius: 7px; padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+      .uptime-btn:hover { opacity: 0.9; }
+      .uptime-btn.primary { background: #22c55e; color: #052e16; }
+      .uptime-btn.secondary { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+
+      /* Top 2x2 NOC KPI Grid */
+      .noc-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      @media (max-width: 768px) { .noc-kpi-grid { grid-template-columns: 1fr; } }
+      .noc-kpi-card { background: #111827; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.1rem 1.25rem; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 135px; }
+      .noc-kpi-title { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.35rem; }
+      .noc-kpi-sub { font-size: 0.82rem; color: #94a3b8; }
+      .noc-kpi-big { font-size: 2.4rem; font-weight: 800; line-height: 1.15; margin: 0.2rem 0; }
+      .noc-kpi-big.green { color: #22c55e; }
+      .noc-kpi-foot { font-size: 0.76rem; color: #94a3b8; }
+      .noc-chart-card { text-align: left; justify-content: space-between; }
+      .noc-chart-wrap { width: 100%; height: 82px; }
+      .noc-svg { width: 100%; height: 100%; display: block; }
+      .noc-chart-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: #94a3b8; margin-top: 0.2rem; }
+
+      /* Bottom Cluster Dot Matrix */
+      .noc-matrix-card { background: #111827; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem 1.25rem; }
+      .noc-matrix-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
+      .noc-matrix-title { font-size: 0.98rem; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; gap: 0.5rem; }
+      .noc-live-badge { font-size: 0.75rem; color: #fb7185; font-weight: 700; }
+      .noc-matrix-hint { font-size: 0.76rem; color: #94a3b8; }
+      .noc-dot-matrix { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+      .noc-dot-matrix[hidden] { display: none; }
+      .noc-node-dot { width: 14px; height: 14px; border-radius: 50%; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; border: none; padding: 0; }
+      .noc-node-dot:hover { transform: scale(1.45); z-index: 2; }
+      .noc-node-dot.up { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.55); }
+      .noc-node-dot.down { background: #ef4444; box-shadow: 0 0 7px rgba(239, 68, 68, 0.7); }
+      .noc-node-dot.pending { background: #f59e0b; box-shadow: 0 0 5px rgba(245, 158, 11, 0.45); }
+      .noc-node-dot.active-up { background: #3b82f6; box-shadow: 0 0 6px rgba(59, 130, 246, 0.6); }
+
+      /* Compact List View */
+      .uptime-list-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.5rem; max-height: 420px; overflow-y: auto; }
+      .uptime-list-view[hidden] { display: none; }
+      .uptime-list-item { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.5rem 0.7rem; cursor: pointer; font-size: 0.8rem; color: #e2e8f0; }
+      .uptime-list-item:hover { border-color: rgba(56,189,248,0.5); }
+
+      .noc-tooltip { position: fixed; pointer-events: none; background: #020617; border: 1px solid rgba(255,255,255,0.2); color: #f8fafc; border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.76rem; z-index: 10000; box-shadow: 0 8px 24px rgba(0,0,0,0.5); line-height: 1.4; }
+      .noc-tooltip[hidden] { display: none; }
+      .uptime-empty { width: 100%; text-align: center; padding: 1.5rem; color: #94a3b8; font-size: 0.88rem; }
+      .uptime-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; }
+      .uptime-modal-backdrop[hidden] { display: none; }
+      .uptime-modal { background: #0f172a; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 1.25rem; width: 100%; max-width: 480px; color: #f8fafc; }
+      .uptime-modal h3 { margin-top: 0; margin-bottom: 0.85rem; font-size: 1.05rem; }
+      .uptime-modal-hint { font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.75rem; }
+      .uptime-form-group { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; }
+      .uptime-form-group label { font-size: 0.8rem; color: #cbd5e1; }
+      .uptime-modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+      .uptime-code { background: #020617; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.65rem; font-size: 0.75rem; color: #34d399; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+    </style>
 
     <footer class="portal-footer">
       <div>© 2026 Careclinics Healthcare Services. Internal use only.</div>
@@ -1163,5 +1379,215 @@
       }).join('');
     });
   </script>
+<script>
+  (function initClinicUptime() {
+    const matrixEl = document.getElementById('uptimeMatrix');
+    const listEl = document.getElementById('uptimeListView');
+    const tooltipEl = document.getElementById('nocTooltip');
+    const searchEl = document.getElementById('uptimeSearch');
+    const statusFilterEl = document.getElementById('uptimeStatusFilter');
+    let allMonitors = [];
+    let isListView = false;
+
+    window.closeUptimeModal = function(id) {
+      document.getElementById(id).hidden = true;
+    };
+
+    window.provisionClinics = async function(count) {
+      await fetch('/api/uptime', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'provision', count })
+      });
+      loadMonitors();
+    };
+
+    function formatAgo(ts) {
+      if (!ts) return 'Never';
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return `${sec}s ago`;
+      if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+      return `${Math.floor(sec / 3600)}h ago`;
+    }
+
+    function updateChart(monitors) {
+      const slots = 30;
+      const points = ['28,80'];
+      for (let i = 0; i < slots; i++) {
+        let up = 0;
+        let total = 0;
+        for (const m of monitors) {
+          const hist = m.history || [];
+          const idx = hist.length - slots + i;
+          if (idx >= 0 && hist[idx]) {
+            total++;
+            if (hist[idx].s === 'up') up++;
+          }
+        }
+        const pct = total > 0 ? (up / total) : 1;
+        const x = 28 + (i / (slots - 1)) * (315 - 28);
+        const y = 80 - pct * 70;
+        points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      points.push('315,80');
+      document.getElementById('nocChartArea').setAttribute('points', points.join(' '));
+    }
+
+    function openEditModal(m) {
+      document.getElementById('editNodeId').value = m.id;
+      document.getElementById('editNodeName').value = m.name || '';
+      document.getElementById('editNodeCode').value = m.code || '';
+      document.getElementById('editNodeGroup').value = m.group || '';
+      document.getElementById('editNodeMode').value = m.mode || 'heartbeat';
+      document.getElementById('editNodeTarget').value = m.target || '';
+      document.getElementById('editNodeTargetGroup').hidden = m.mode !== 'active';
+      document.getElementById('editNodeHbGroup').hidden = m.mode === 'active';
+      document.getElementById('editNodeHbUrl').value = `${location.origin}/api/uptime?action=heartbeat&id=${encodeURIComponent(m.code || m.id)}&token=${encodeURIComponent(m.token || '')}`;
+      document.getElementById('uptimeEditModal').hidden = false;
+      document.getElementById('editNodeName').focus();
+      document.getElementById('editNodeName').select();
+    }
+
+    function renderMonitors() {
+      const q = (searchEl.value || '').trim().toLowerCase();
+      const st = statusFilterEl.value;
+      const filtered = allMonitors.filter((m) => {
+        if (st !== 'all' && m.status !== st) return false;
+        if (q && !m.name.toLowerCase().includes(q) && !(m.code || '').toLowerCase().includes(q) && !(m.group || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const emptyHtml = '<div class="uptime-empty">No clinic nodes match. Click <strong>+10</strong> or <strong>+200</strong> above to add nodes first, then click any dot to rename it.</div>';
+        matrixEl.innerHTML = emptyHtml;
+        listEl.innerHTML = emptyHtml;
+        return;
+      }
+
+      matrixEl.innerHTML = '';
+      listEl.innerHTML = '';
+
+      for (const m of filtered) {
+        const dotClass = m.status === 'up' && m.mode === 'active' ? 'active-up' : m.status;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `noc-node-dot ${dotClass}`;
+        dot.addEventListener('click', () => openEditModal(m));
+        dot.addEventListener('mouseenter', (e) => {
+          tooltipEl.innerHTML = `<strong>${m.name}</strong> (${m.code || ''})<br/>Status: ${m.status.toUpperCase()} · ${m.mode}<br/>Seen: ${formatAgo(m.lastSeenAt)}${m.lastIp ? ' · ' + m.lastIp : ''}`;
+          tooltipEl.hidden = false;
+          tooltipEl.style.left = `${Math.min(window.innerWidth - 220, e.clientX + 12)}px`;
+          tooltipEl.style.top = `${e.clientY + 12}px`;
+        });
+        dot.addEventListener('mouseleave', () => { tooltipEl.hidden = true; });
+        matrixEl.appendChild(dot);
+
+        const row = document.createElement('div');
+        row.className = 'uptime-list-item';
+        row.innerHTML = `<span><span class="noc-node-dot ${dotClass}" style="display:inline-block;width:9px;height:9px;margin-right:6px;"></span>${m.name}</span><span style="color:#94a3b8;font-size:0.72rem;">${m.code || ''}</span>`;
+        row.addEventListener('click', () => openEditModal(m));
+        listEl.appendChild(row);
+      }
+    }
+
+    async function loadMonitors() {
+      try {
+        const res = await fetch('/api/uptime');
+        const data = await res.json();
+        allMonitors = data.monitors || [];
+        const s = data.summary || { total: 0, up: 0, down: 0, pending: 0, availabilityPct: 100 };
+        document.getElementById('uptimeTotal').textContent = s.total;
+        document.getElementById('uptimeUp').textContent = s.up;
+        document.getElementById('uptimeDown').textContent = s.down;
+        document.getElementById('uptimePending').textContent = s.pending;
+
+        document.getElementById('nocAvailPct').textContent = `${s.availabilityPct ?? 100}%`;
+        document.getElementById('nocOnlineCount').textContent = `${s.up} / ${s.total}`;
+        const hbCount = allMonitors.filter(m => m.mode !== 'active').length;
+        const actCount = allMonitors.filter(m => m.mode === 'active').length;
+        document.getElementById('nocOnlineFoot').textContent = `${hbCount} Heartbeat · ${actCount} Active`;
+        document.getElementById('nocOfflineCount').textContent = s.down;
+        document.getElementById('nocOfflineFoot').textContent = `${s.down} Down · ${s.pending} Pending`;
+
+        updateChart(allMonitors);
+        renderMonitors();
+      } catch (e) {
+        matrixEl.innerHTML = '<div class="uptime-empty">Failed to load clinic monitors.</div>';
+      }
+    }
+
+    searchEl.addEventListener('input', renderMonitors);
+    statusFilterEl.addEventListener('change', renderMonitors);
+
+    document.getElementById('btnToggleView').addEventListener('click', (e) => {
+      isListView = !isListView;
+      matrixEl.hidden = isListView;
+      listEl.hidden = !isListView;
+      e.target.textContent = isListView ? '● Dots Matrix' : '☰ List View';
+    });
+
+    document.getElementById('editNodeMode').addEventListener('change', (e) => {
+      const isAct = e.target.value === 'active';
+      document.getElementById('editNodeTargetGroup').hidden = !isAct;
+      document.getElementById('editNodeHbGroup').hidden = isAct;
+    });
+
+    document.getElementById('btnCopyNodeHb').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(document.getElementById('editNodeHbUrl').value);
+      e.target.textContent = 'Copied!';
+      setTimeout(() => { e.target.textContent = 'Copy'; }, 1400);
+    });
+
+    document.getElementById('btnSaveNodeEdit').addEventListener('click', async () => {
+      const id = document.getElementById('editNodeId').value;
+      const name = document.getElementById('editNodeName').value.trim();
+      const code = document.getElementById('editNodeCode').value.trim();
+      const group = document.getElementById('editNodeGroup').value.trim();
+      const mode = document.getElementById('editNodeMode').value;
+      const target = document.getElementById('editNodeTarget').value.trim();
+      if (!name) return alert('Please enter a clinic name.');
+      await fetch('/api/uptime', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update', id, name, code, group, mode, target })
+      });
+      closeUptimeModal('uptimeEditModal');
+      loadMonitors();
+    });
+
+    document.getElementById('btnDeleteNode').addEventListener('click', async () => {
+      const id = document.getElementById('editNodeId').value;
+      if (!confirm('Delete this clinic node?')) return;
+      await fetch('/api/uptime', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+      closeUptimeModal('uptimeEditModal');
+      loadMonitors();
+    });
+
+    document.getElementById('btnCheckActiveNow').addEventListener('click', async () => {
+      await fetch('/api/uptime', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'check_now' })
+      });
+      loadMonitors();
+    });
+
+    document.getElementById('btnShowAgentScript').addEventListener('click', () => {
+      const base = location.origin;
+      document.getElementById('scriptPowershell').textContent =
+        `while ($true) { try { Invoke-RestMethod "${base}/api/uptime?action=heartbeat&id=CLN-001&token=YOUR_TOKEN" | Out-Null } catch {}; Start-Sleep -Seconds 60 }`;
+      document.getElementById('scriptCurl').textContent =
+        `* * * * * curl -fsS "${base}/api/uptime?action=heartbeat&id=CLN-001&token=YOUR_TOKEN" >/dev/null 2>&1`;
+      document.getElementById('uptimeScriptModal').hidden = false;
+    });
+
+    loadMonitors();
+    setInterval(loadMonitors, 15000);
+  })();
+</script>
 </body>
 </html>
