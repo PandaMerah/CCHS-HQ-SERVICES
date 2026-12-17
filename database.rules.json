@@ -25,6 +25,10 @@
     "remoteDisplay": {
       ".read": true,
       ".write": true
+    },
+    "projectTracker": {
+      ".read": true,
+      ".write": true
     }
   }
 }

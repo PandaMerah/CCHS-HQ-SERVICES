@@ -5,6 +5,7 @@
   "rewrites": [
     { "source": "/api/data", "destination": "/api/data.js" },
     { "source": "/api/auth", "destination": "/api/auth.js" },
+    { "source": "/api/uptime", "destination": "/api/uptime.js" },
     { "source": "/login", "destination": "/login.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },

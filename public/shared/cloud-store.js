@@ -388,6 +388,73 @@ export const INITIAL_SEED_DATA = {
     ],
     slideControl: { ...DEFAULT_SLIDE_CONTROL },
     updatedAt: Date.now()
+  },
+  projectTracker: {
+    updatedAt: 0,
+    hqProjects: [
+      {
+        id: "hq-1",
+        no: 1,
+        hq: "NETWORKING",
+        itemList: "FIREWALL",
+        requestReplace: "REPLACE",
+        startDate: "2027-01-04",
+        comparisonStart: "2027-01-04",
+        compatibilityStart: "2027-01-11",
+        finaliseStart: "2027-01-19",
+        quotationCompareStart: "2027-01-26",
+        quotationApprovalStart: "2027-02-02",
+        purchaseOrderStart: "2027-02-09",
+        deliveryOrderStart: "2027-02-16",
+        setupTestingStart: "2027-02-23",
+        completionDeadline: "2027-03-01",
+        assignProject: "WYNN",
+        status: "In Progress"
+      },
+      {
+        id: "hq-2",
+        no: 2,
+        hq: "TELEPHONE",
+        itemList: "IP TELEPHONE",
+        requestReplace: "REPLACE",
+        startDate: "2027-01-04",
+        comparisonStart: "2027-01-04",
+        compatibilityStart: "2027-01-11",
+        finaliseStart: "2027-01-19",
+        quotationCompareStart: "2027-01-26",
+        quotationApprovalStart: "2027-02-02",
+        purchaseOrderStart: "2027-02-09",
+        deliveryOrderStart: "2027-02-16",
+        setupTestingStart: "2027-02-23",
+        completionDeadline: "2027-03-01",
+        assignProject: "RIZAN",
+        status: "In Progress"
+      }
+    ],
+    cpuRequests: [
+      { id: "cpu-1", no: 1, staffName: "Admin", hqClinic: "PMC SILIBIN", itemList: "CPU - QMS", quantity: 1, requestReplace: "REPLACE", requestOrderDate: "2026-12-11", approvalStatus: "Approve", approvalDate: "2026-12-11", itemStock: "Order New", itemOrderPrepareDate: "2026-12-11", itemReceiveSetupDate: "2026-12-14", deliveryDate: "2026-12-15", status: "In Progress", taskAssign: "RIZAN" },
+      { id: "cpu-2", no: 2, staffName: "Admin", hqClinic: "TRX", itemList: "New Set PC", quantity: 1, requestReplace: "REQUEST", requestOrderDate: "2026-12-01", approvalStatus: "Approve", approvalDate: "2026-12-02", itemStock: "Order New", itemOrderPrepareDate: "2026-12-03", itemReceiveSetupDate: "2026-12-10", deliveryDate: "2026-12-16", status: "In Progress", taskAssign: "IZZUDDIN" },
+      { id: "cpu-3", no: 3, staffName: "Admin", hqClinic: "KLINIK MEDAN PUTRA", itemList: "SET PC", quantity: 1, requestReplace: "REQUEST", requestOrderDate: "2026-12-01", approvalStatus: "Approve", approvalDate: "2026-12-02", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-03", itemReceiveSetupDate: "2026-12-03", deliveryDate: "2026-12-17", status: "In Progress", taskAssign: "IZZUDDIN" },
+      { id: "cpu-4", no: 4, staffName: "Admin", hqClinic: "MENARA TM", itemList: "CPU", quantity: 1, requestReplace: "REPLACE", requestOrderDate: "2026-12-07", approvalStatus: "Approve", approvalDate: "2026-12-07", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-08", itemReceiveSetupDate: "2026-12-10", deliveryDate: "2026-12-18", status: "In Progress", taskAssign: "IZZUDDIN" },
+      { id: "cpu-5", no: 5, staffName: "Dr Room", hqClinic: "KLINIK HANAFI", itemList: "CPU", quantity: 1, requestReplace: "REPLACE", requestOrderDate: "2026-12-14", approvalStatus: "Approve", approvalDate: "2026-12-14", itemStock: "Order New", itemOrderPrepareDate: "2026-12-15", itemReceiveSetupDate: "", deliveryDate: "", status: "In Progress", taskAssign: "IZZUDDIN" },
+      { id: "cpu-6", no: 6, staffName: "Admin", hqClinic: "AL AMIN TAMPIN", itemList: "SET PC", quantity: 5, requestReplace: "REPLACE", requestOrderDate: "2026-12-14", approvalStatus: "Approve", approvalDate: "2026-12-14", itemStock: "Order New", itemOrderPrepareDate: "2026-12-15", itemReceiveSetupDate: "", deliveryDate: "", status: "In Progress", taskAssign: "RIZAN" },
+      { id: "cpu-7", no: 7, staffName: "Register PC", hqClinic: "ONE MEDIC JASIN", itemList: "CPU", quantity: 1, requestReplace: "REPLACE", requestOrderDate: "2026-12-16", approvalStatus: "", approvalDate: "", itemStock: "", itemOrderPrepareDate: "", itemReceiveSetupDate: "", deliveryDate: "", status: "Pending", taskAssign: "RIZAN" },
+      { id: "cpu-8", no: 8, staffName: "Admin", hqClinic: "WAREHOUSE", itemList: "SET PC", quantity: 1, requestReplace: "REPLACE", requestOrderDate: "2026-12-16", approvalStatus: "", approvalDate: "", itemStock: "", itemOrderPrepareDate: "", itemReceiveSetupDate: "", deliveryDate: "", status: "Pending", taskAssign: "IZZUDDIN" }
+    ],
+    laptopRequests: [
+      { id: "lap-1", no: 1, staffName: "Sharaina Zunika", hqClinic: "TRX", itemList: "Laptop", quantity: 1, requestReplace: "REQUEST", requestOrderDate: "2026-12-01", approvalStatus: "Approve", approvalDate: "2026-12-02", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-03", itemReceiveSetupDate: "2026-12-03", deliveryDate: "2026-12-16", status: "In Progress", taskAssign: "IZZUDDIN" },
+      { id: "lap-2", no: 2, staffName: "Nurul Nasuha Binti Zakariyah", hqClinic: "Careclinics Al-Amin Alor Gajah", itemList: "Laptop", quantity: 1, requestReplace: "REQUEST", requestOrderDate: "2026-12-15", approvalStatus: "Approve", approvalDate: "2026-12-15", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-16", itemReceiveSetupDate: "", deliveryDate: "", status: "In Progress", taskAssign: "RIZAN" },
+      { id: "lap-3", no: 3, staffName: "Natasha Rosmiza Binti Rosman", hqClinic: "Careclinics Senawang", itemList: "Laptop", quantity: 1, requestReplace: "REQUEST", requestOrderDate: "2026-12-15", approvalStatus: "Approve", approvalDate: "2026-12-15", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-16", itemReceiveSetupDate: "", deliveryDate: "", status: "In Progress", taskAssign: "RIZAN" }
+    ],
+    phoneRequests: [
+      { id: "phn-1", no: 1, staffName: "Admin", hqClinic: "POLIKLINIK MAXWELL", itemList: "Cordless Phone", quantity: 1, requestReplace: "REPLACE", requestOrderDate: "2026-12-04", approvalStatus: "Approve", approvalDate: "2026-12-07", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-08", itemReceiveSetupDate: "2026-12-08", deliveryDate: "2026-12-15", status: "DONE", taskAssign: "RIZAN" }
+    ],
+    tabRequests: [
+      { id: "tab-1", no: 1, staffName: "Navinthan BE", hqClinic: "KLINIK DR LEONG", itemList: "TABLET", quantity: 1, requestReplace: "REQUEST", requestOrderDate: "2026-12-14", approvalStatus: "Approve", approvalDate: "2026-12-14", itemStock: "In-Stock", itemOrderPrepareDate: "2026-12-15", itemReceiveSetupDate: "", deliveryDate: "", status: "In Progress", taskAssign: "RIZAN" }
+    ],
+    printerRequests: [
+      { id: "prt-1", no: 1, staffName: "Hayati", hqClinic: "KD Kuala Selangor", itemList: "Photocopy Machine", quantity: 1, requestReplace: "Request", requestOrderDate: "2026-12-07", approvalStatus: "", approvalDate: "", itemStock: "", itemOrderPrepareDate: "", itemReceiveSetupDate: "", deliveryDate: "", status: "Pending", taskAssign: "RIZAN" }
+    ]
   }
 };
 
@@ -484,10 +551,34 @@ function deepMergeSeed(raw) {
       slideControl: raw.remoteDisplay?.slideControl && typeof raw.remoteDisplay.slideControl === "object"
         ? { ...base.remoteDisplay.slideControl, ...raw.remoteDisplay.slideControl }
         : { ...base.remoteDisplay.slideControl }
-    }
+    },
+    projectTracker: normalizeProjectTracker(raw.projectTracker, base.projectTracker)
   };
   normalizeSlideControl(merged);
   return merged;
+}
+
+function normalizeProjectTracker(rawPt, fallbackPt) {
+  const fb = fallbackPt || INITIAL_SEED_DATA.projectTracker;
+  if (!rawPt || typeof rawPt !== "object") {
+    return JSON.parse(JSON.stringify(fb));
+  }
+  const pickList = (key) => {
+    if (Object.prototype.hasOwnProperty.call(rawPt, key)) {
+      const norm = normalizeFirebaseArray(rawPt[key]);
+      return Array.isArray(norm) ? norm : [];
+    }
+    return JSON.parse(JSON.stringify(fb[key] || []));
+  };
+  return {
+    updatedAt: Number(rawPt.updatedAt) || 0,
+    hqProjects: pickList("hqProjects"),
+    cpuRequests: pickList("cpuRequests"),
+    laptopRequests: pickList("laptopRequests"),
+    phoneRequests: pickList("phoneRequests"),
+    tabRequests: pickList("tabRequests"),
+    printerRequests: pickList("printerRequests")
+  };
 }
 
 // Merge incoming state while protecting newer mode switches, slide commands, service toggles & room/booking writes
@@ -840,6 +931,7 @@ async function initRealtimeSync() {
   const remoteDisplayRef = ref(db, "remoteDisplay");
   const configRef = ref(db, "config");
   const departmentsRef = ref(db, "departments");
+  const projectTrackerRef = ref(db, "projectTracker");
 
   // Always fetch latest server state on init so TV channel & screen share queue are immediately current
   fetchApiState();
@@ -976,6 +1068,33 @@ async function initRealtimeSync() {
       } else if (Array.isArray(currentState.bookings) && currentState.bookings.length > 0) {
         try {
           await set(bookingsRef, currentState.bookings);
+        } catch (e) {}
+      }
+      setSyncStatus("firebase", `Firebase RTDB Live (${firebaseConfig.projectId})`);
+    },
+    () => {}
+  );
+
+  // Dedicated listener on /projectTracker in Firebase Realtime Database
+  onValue(
+    projectTrackerRef,
+    async (snapshot) => {
+      firebaseConnected = true;
+      const val = snapshot.val();
+      if (val && typeof val === "object") {
+        const localTs = Number(currentState?.projectTracker?.updatedAt) || 0;
+        const incomingTs = Number(val.updatedAt) || 0;
+        if ((Date.now() - lastLocalMutationAt) >= 5000 && (localTs === 0 || incomingTs >= localTs)) {
+          currentState = {
+            ...currentState,
+            projectTracker: normalizeProjectTracker(val, INITIAL_SEED_DATA.projectTracker)
+          };
+          saveLocalState(currentState);
+          notifyListeners();
+        }
+      } else if (currentState.projectTracker) {
+        try {
+          await set(projectTrackerRef, currentState.projectTracker);
         } catch (e) {}
       }
       setSyncStatus("firebase", `Firebase RTDB Live (${firebaseConfig.projectId})`);
@@ -1854,4 +1973,26 @@ export async function selectActivePresenter(presenterId) {
     } catch (e) {}
   }
   return currentState;
+}
+
+export async function saveProjectTracker(nextTracker) {
+  const now = Date.now();
+  lastLocalMutationAt = now;
+  const normalized = normalizeProjectTracker(
+    { ...(nextTracker || {}), updatedAt: now },
+    INITIAL_SEED_DATA.projectTracker
+  );
+  normalized.updatedAt = now;
+
+  currentState = {
+    ...currentState,
+    projectTracker: normalized
+  };
+  saveLocalState(currentState);
+  if (bc) bc.postMessage({ type: "STATE_UPDATED", state: currentState });
+  notifyListeners();
+
+  await pushApiAction("SAVE_PROJECT_TRACKER", { projectTracker: normalized }, { throwOnError: false });
+  await pushFirebaseNode("projectTracker", normalized);
+  return normalized;
 }

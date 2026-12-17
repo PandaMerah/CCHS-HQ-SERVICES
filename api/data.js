@@ -545,7 +545,10 @@ function normalizeLoadedState(raw, fallbackState) {
       presenters: Array.isArray(raw.remoteDisplay && raw.remoteDisplay.presenters)
         ? raw.remoteDisplay.presenters
         : base.remoteDisplay.presenters
-    }
+    },
+    projectTracker: raw.projectTracker && typeof raw.projectTracker === 'object'
+      ? raw.projectTracker
+      : (base.projectTracker || null)
   };
 
   ensureRemoteDisplay(merged);
@@ -887,6 +890,13 @@ module.exports = async (req, res) => {
       if (body.__action) {
         const action = body.__action;
         const payload = (body.payload && typeof body.payload === 'object') ? body.payload : {};
+
+        if (action === 'SAVE_PROJECT_TRACKER' && payload.projectTracker && typeof payload.projectTracker === 'object') {
+          if (!requireAdmin()) return;
+          current.projectTracker = payload.projectTracker;
+          writeState(current, 'projectTracker');
+          return res.status(200).json({ ok: true, projectTracker: current.projectTracker, state: current });
+        }
 
         if (action === 'UPDATE_SERVICE_TOGGLES') {
           if (!requireAdmin()) return;

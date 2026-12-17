@@ -181,7 +181,9 @@ async function runActiveChecks(targetId = null) {
 
   await Promise.all(
     targets.map(async (m) => {
-      const result = await checkActiveTarget(m.target);
+      // Built-in free DDNS: if target is empty, ping the last public IP reported by the clinic PC
+      const effectiveTarget = (m.target && m.target.trim()) || (m.lastIp ? `${m.lastIp}` : '');
+      const result = await checkActiveTarget(effectiveTarget);
       m.lastCheckedAt = now;
       m.status = result.ok ? 'up' : 'down';
       m.latencyMs = result.latencyMs;
@@ -242,12 +244,22 @@ module.exports = async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const queryAction = url.searchParams.get('action');
 
-  // Support GET heartbeat: /api/uptime?action=heartbeat&id=CLN-001&token=...
+  // Support GET heartbeat: /api/uptime?action=heartbeat&id=CLN-001
   if (req.method === 'GET' && queryAction === 'heartbeat') {
     const id = url.searchParams.get('id') || url.searchParams.get('clinicId');
     const token = url.searchParams.get('token');
     const latencyMs = url.searchParams.get('latencyMs') ? Number(url.searchParams.get('latencyMs')) : null;
     return handleHeartbeat(req, res, { id, token, latencyMs, ip: url.searchParams.get('ip') });
+  }
+
+  // Support GET check_now (for Vercel Cron or external cron-job.org to trigger active checks)
+  if (req.method === 'GET' && queryAction === 'check_now') {
+    const store = await runActiveChecks(url.searchParams.get('id') || null);
+    return res.status(200).json({
+      ok: true,
+      monitors: store.monitors,
+      summary: buildSummary(store.monitors)
+    });
   }
 
   if (req.method === 'GET') {

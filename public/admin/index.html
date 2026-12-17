@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <style>
     :root {
       --cc-navy: #0c1936;
@@ -546,6 +547,65 @@
       font-size: 0.82rem;
       padding: 8px 10px;
     }
+    /* Project & IT Request Tracker Dashboard */
+    .pt-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .pt-kpi-card { background: rgba(12, 25, 54, 0.72); border: 1px solid var(--cc-border); border-radius: 14px; padding: 14px 16px; }
+    .pt-kpi-emerald { border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08); }
+    .pt-kpi-blue { border-color: rgba(56, 189, 248, 0.35); background: rgba(24, 99, 220, 0.12); }
+    .pt-kpi-amber { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
+    .pt-kpi-label { font-size: 0.74rem; font-weight: 700; color: var(--cc-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .pt-kpi-value { font-size: 1.65rem; font-weight: 800; color: #fff; margin: 2px 0; }
+    .pt-kpi-sub { font-size: 0.76rem; color: var(--cc-muted); }
+    .pt-tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cc-border); }
+    .pt-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--cc-border); background: rgba(255, 255, 255, 0.05); color: #cbd5e1; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .pt-tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .pt-tab-btn.active { background: var(--cc-blue); border-color: rgba(142, 209, 252, 0.5); color: #fff; }
+    .pt-tab-count { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); color: #e2e8f0; }
+    .pt-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .pt-toolbar-left, .pt-toolbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pt-input, .pt-select { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--cc-border); background: rgba(10, 20, 44, 0.85); color: #f8fafc; font-size: 0.82rem; font-family: inherit; }
+    .pt-view-group { display: inline-flex; border: 1px solid var(--cc-border); border-radius: 9px; overflow: hidden; }
+    .pt-view-btn { padding: 7px 11px; border: none; background: rgba(255, 255, 255, 0.04); color: var(--cc-muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .pt-view-btn.active { background: var(--cc-blue); color: #fff; }
+    .pt-gantt-box { background: rgba(9, 19, 40, 0.75); border: 1px solid var(--cc-border); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; overflow-x: auto; }
+    .pt-gantt-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .pt-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+    .pt-legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; color: var(--cc-muted); }
+    .pt-legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .pt-gantt-ruler { display: grid; grid-template-columns: 240px 1fr; gap: 12px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--cc-border); margin-bottom: 6px; min-width: 720px; }
+    .pt-gantt-label-head { font-size: 0.74rem; font-weight: 800; color: var(--cc-muted); text-transform: uppercase; }
+    .pt-gantt-ticks { position: relative; height: 22px; }
+    .pt-tick { position: absolute; top: 2px; font-size: 0.72rem; color: var(--cc-muted); white-space: nowrap; }
+    .pt-today-pill { position: absolute; top: -2px; transform: translateX(-50%); font-size: 0.66rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #f43f5e; color: #fff; z-index: 3; }
+    .pt-gantt-body { display: flex; flex-direction: column; gap: 6px; min-width: 720px; }
+    .pt-gantt-row { display: grid; grid-template-columns: 240px 1fr; gap: 12px; align-items: center; padding: 8px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); cursor: pointer; transition: background 0.15s; }
+    .pt-gantt-row:hover { background: rgba(255, 255, 255, 0.07); }
+    .pt-gantt-title { font-size: 0.82rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pt-gantt-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.72rem; color: var(--cc-muted); margin-top: 2px; }
+    .pt-gantt-track { position: relative; height: 22px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; overflow: hidden; }
+    .pt-gantt-seg { position: absolute; top: 3px; height: 16px; border-radius: 4px; opacity: 0.92; border-right: 1px solid rgba(5, 11, 22, 0.45); }
+    .pt-gantt-today { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(244, 63, 94, 0.8); z-index: 2; }
+    .pt-gantt-nodate { font-size: 0.72rem; color: var(--cc-muted); padding-left: 10px; line-height: 22px; }
+    .pt-gantt-empty { text-align: center; padding: 24px; color: var(--cc-muted); border: 1px dashed var(--cc-border); border-radius: 12px; }
+    .pt-table-wrap { overflow-x: auto; border: 1px solid var(--cc-border); border-radius: 12px; }
+    .pt-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    .pt-table th { text-align: left; padding: 10px 12px; background: rgba(12, 25, 54, 0.9); color: var(--cc-sky); font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--cc-border); white-space: nowrap; }
+    .pt-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #e2e8f0; vertical-align: middle; }
+    .pt-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .pt-type-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+    .pt-progress-mini { display: flex; align-items: center; gap: 8px; }
+    .pt-progress-bar { width: 72px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .pt-progress-bar span { display: block; height: 100%; background: var(--cc-emerald); }
+    .pt-badge, .pt-status-select { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; }
+    .pt-badge-done { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .pt-badge-progress { background: rgba(24, 99, 220, 0.25); color: #93c5fd; border-color: rgba(56, 189, 248, 0.45); }
+    .pt-badge-pending { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .pt-badge-hold { background: rgba(244, 63, 94, 0.2); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+    .pt-status-select option { background: #0c1936; color: #f8fafc; }
+    .pt-btn-sm { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--cc-border); background: rgba(255, 255, 255, 0.08); color: #e2e8f0; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .pt-btn-sm:hover { background: var(--cc-blue); color: #fff; }
+    .pt-btn-del { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
+    .pt-btn-del:hover { background: #e11d48; color: #fff; }
   </style>
 </head>
 <body>
@@ -564,6 +624,7 @@
     </a>
 
     <div class="topbar-right">
+      <a href="#projectTrackerSection" class="btn-top">📊 Project Tracker</a>
       <a href="/" class="btn-top">👁️ View Staff Portal</a>
       <a href="/meeting/" target="_blank" class="btn-top">📺 Launch Meeting TV ↗</a>
       <a href="/display/?mode=receiver" target="_blank" class="btn-top">📡 Launch Signage Kiosk ↗</a>
@@ -682,6 +743,44 @@
         </div>
         <div id="adminServiceTogglesGrid" class="service-toggles-grid"></div>
       </div>
+    </section>
+
+    <!-- Section: Interactive HQ Project & IT Device Request Tracker -->
+    <div class="section-header" id="projectTrackerSection">
+      <div class="section-title">📊 HQ Project &amp; IT Device Request Tracker (Gantt &amp; Excel Sync)</div>
+      <span class="btn-top" style="cursor:default;">Synced with Firebase RTDB</span>
+    </div>
+
+    <section class="admin-panel" style="margin-bottom: 32px;">
+      <div id="ptToast" class="toast-msg"></div>
+      <div id="ptKpiGrid" class="pt-kpi-grid"></div>
+      <div id="ptTabsBar" class="pt-tabs-bar"></div>
+
+      <div class="pt-toolbar">
+        <div class="pt-toolbar-left">
+          <input type="text" id="ptSearchInput" class="pt-input" placeholder="Search clinic, item, staff..." />
+          <select id="ptFilterAssignee" class="pt-select"><option value="">All Assignees</option></select>
+          <select id="ptFilterStatus" class="pt-select">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="DONE">DONE</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+        </div>
+        <div class="pt-toolbar-right">
+          <div class="pt-view-group">
+            <button type="button" class="pt-view-btn active" data-pt-view="split">Gantt + Table</button>
+            <button type="button" class="pt-view-btn" data-pt-view="gantt">Gantt</button>
+            <button type="button" class="pt-view-btn" data-pt-view="table">Table</button>
+          </div>
+          <button type="button" id="ptBtnAddTask" class="chip-btn" style="padding:8px 14px; font-size:0.82rem;">➕ Add Task</button>
+          <button type="button" id="ptBtnExportExcel" class="chip-btn" style="padding:8px 14px; font-size:0.82rem; background:#059669;">📥 Export Excel</button>
+        </div>
+      </div>
+
+      <div id="ptGanttContainer" class="pt-gantt-box"></div>
+      <div id="ptTableContainer"></div>
     </section>
 
     <!-- Section 1.5: Live Staff Screen Share Queue (Choose Presenter for TV) -->
@@ -809,6 +908,23 @@
     </section>
   </main>
 
+  <!-- Project Tracker Add/Edit Modal -->
+  <div class="modal-backdrop" id="ptTaskModal">
+    <div class="modal-card" style="max-width: 680px; max-height: 90vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 id="ptModalTitle" style="font-size:1.15rem; font-weight:800;">➕ Add Task</h3>
+        <button type="button" id="ptBtnCloseModal" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">&times;</button>
+      </div>
+      <form id="ptTaskForm">
+        <div id="ptModalFields"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+          <button type="button" class="btn-top" id="ptBtnCancelModal">Cancel</button>
+          <button type="submit" class="chip-btn" style="padding:10px 20px; font-size:0.9rem;">Save to Firebase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Edit Booking Modal -->
   <div class="modal-backdrop" id="editBookingModal">
     <div class="modal-card">
@@ -882,6 +998,7 @@
       buildOutlookCalendarUrls,
       downloadOutlookIcs
     } from '/shared/cloud-store.js';
+    import { initProjectTrackerUI, updateProjectTrackerState } from '/admin/project-tracker.js';
 
     function initAdminPortal() {
       if (!requireAdminAuth()) {
@@ -1186,6 +1303,7 @@
       }
 
       buildServiceToggleCards();
+      initProjectTrackerUI();
 
       subscribeState((state) => {
         if (!state) return;
@@ -1195,6 +1313,9 @@
         renderAdminPresenters(state);
         renderAdminBookings();
         renderAdminRoomsList(state);
+        if (state.projectTracker) {
+          updateProjectTrackerState(state.projectTracker);
+        }
       });
 
       function renderAdminPresenters(state) {
