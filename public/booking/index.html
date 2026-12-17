@@ -1654,6 +1654,8 @@
       .dept-legend-bar { display: none; }
     }
   </style>
+  <link rel="stylesheet" href="/shared/theme.css" />
+  <script src="/shared/theme.js"></script>
 </head>
 <body>
   <!-- Consolidated Minimalist Top Header -->
@@ -1669,6 +1671,7 @@
       </div>
     </a>
     <div class="nav-links" id="bookingNavLinks">
+      <button type="button" class="theme-toggle-btn" title="Toggle Light/Dark Mode">☀️ Light</button>
       <button type="button" class="nav-btn" id="cloudSyncBadge" onclick="openCloudStatusModal()" title="View Firebase Realtime DB &amp; Cloud Storage Status">
         <span id="cloudSyncDot" style="width:7px; height:7px; border-radius:50%; background:#10b981; display:inline-block;"></span>
         <span id="cloudSyncLabel">Firebase Sync</span>

@@ -1,0 +1,237 @@
+/* Shared Light / Dark Mode Theme System for Careclinics HQ Services */
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.theme-toggle-btn:hover {
+  background: #1863dc;
+  border-color: rgba(142, 209, 252, 0.5);
+  color: #ffffff;
+}
+
+/* ==================== LIGHT MODE OVERRIDES ==================== */
+html[data-theme="light"] {
+  --cc-navy: #ffffff;
+  --cc-card: #ffffff;
+  --cc-sky: #0369a1;
+  --cc-text: #0f172a;
+  --cc-muted: #475569;
+  --cc-border: rgba(15, 23, 42, 0.14);
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+  color: #0f172a !important;
+}
+
+/* Topbars & Navbars */
+html[data-theme="light"] .topbar,
+html[data-theme="light"] .navbar,
+html[data-theme="light"] header.topbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .brand-title,
+html[data-theme="light"] .brand-name,
+html[data-theme="light"] .nav-brand,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .section-title {
+  color: #0369a1 !important;
+}
+
+html[data-theme="light"] .brand-logo {
+  background: rgba(15, 23, 42, 0.05) !important;
+}
+
+html[data-theme="light"] .btn-top,
+html[data-theme="light"] .nav-btn:not(.primary-cta),
+html[data-theme="light"] .theme-toggle-btn {
+  background: #f8fafc !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .btn-top:hover,
+html[data-theme="light"] .nav-btn:not(.primary-cta):hover,
+html[data-theme="light"] .theme-toggle-btn:hover {
+  background: #1863dc !important;
+  border-color: #1863dc !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .btn-logout {
+  background: rgba(244, 63, 94, 0.1) !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+  color: #be123c !important;
+}
+
+html[data-theme="light"] .btn-logout:hover {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .sync-pill {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.38) !important;
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .admin-pill {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(217, 119, 6, 0.4) !important;
+  color: #b45309 !important;
+}
+
+/* Cards & Panels across Admin, Staff Portal, Booking, Display, Login */
+html[data-theme="light"] .admin-panel,
+html[data-theme="light"] .service-card,
+html[data-theme="light"] .toggle-control-card,
+html[data-theme="light"] .booking-item,
+html[data-theme="light"] .room-card,
+html[data-theme="light"] .login-card,
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .hero-card,
+html[data-theme="light"] .stat-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .service-name,
+html[data-theme="light"] .toggle-card-title {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .service-desc,
+html[data-theme="light"] .toggle-card-desc {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .chip-btn.secondary {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .chip-btn.secondary:hover {
+  background: #e2e8f0 !important;
+}
+
+/* Modals & Forms */
+html[data-theme="light"] .modal-backdrop {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+
+html[data-theme="light"] .modal-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .form-field label,
+html[data-theme="light"] label {
+  color: #0369a1 !important;
+}
+
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] input[type="password"],
+html[data-theme="light"] input[type="number"],
+html[data-theme="light"] input[type="date"],
+html[data-theme="light"] input[type="time"],
+html[data-theme="light"] input[type="email"],
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .pt-input,
+html[data-theme="light"] .pt-select {
+  background: #f8fafc !important;
+  border: 1px solid rgba(15, 23, 42, 0.2) !important;
+  color: #0f172a !important;
+  color-scheme: light !important;
+}
+
+html[data-theme="light"] .pt-status-select option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Project Tracker Light Mode */
+html[data-theme="light"] .pt-kpi-card {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .pt-kpi-emerald { background: #ecfdf5 !important; border-color: #a7f3d0 !important; }
+html[data-theme="light"] .pt-kpi-blue { background: #eff6ff !important; border-color: #bfdbfe !important; }
+html[data-theme="light"] .pt-kpi-amber { background: #fffbeb !important; border-color: #fde68a !important; }
+html[data-theme="light"] .pt-kpi-value { color: #0f172a !important; }
+html[data-theme="light"] .pt-kpi-label,
+html[data-theme="light"] .pt-kpi-sub { color: #475569 !important; }
+
+html[data-theme="light"] .pt-tab-btn {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .pt-tab-btn:hover { background: #e2e8f0 !important; color: #0f172a !important; }
+html[data-theme="light"] .pt-tab-btn.active { background: #1863dc !important; color: #ffffff !important; border-color: #1863dc !important; }
+html[data-theme="light"] .pt-tab-count { background: rgba(15, 23, 42, 0.12) !important; color: inherit !important; }
+
+html[data-theme="light"] .pt-view-btn { background: #f8fafc !important; color: #475569 !important; }
+html[data-theme="light"] .pt-view-btn.active { background: #1863dc !important; color: #ffffff !important; }
+
+html[data-theme="light"] .pt-gantt-box {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .pt-gantt-row { background: #ffffff !important; border: 1px solid rgba(15, 23, 42, 0.06); }
+html[data-theme="light"] .pt-gantt-row:hover { background: #eff6ff !important; }
+html[data-theme="light"] .pt-gantt-title { color: #0f172a !important; }
+html[data-theme="light"] .pt-gantt-track { background: #e2e8f0 !important; }
+
+html[data-theme="light"] .pt-table th {
+  background: #f1f5f9 !important;
+  color: #0369a1 !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .pt-table td {
+  color: #1e293b !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="light"] .pt-table tbody tr:hover { background: #f8fafc !important; }
+html[data-theme="light"] .pt-type-pill { background: #e2e8f0 !important; color: #334155 !important; }
+html[data-theme="light"] .pt-progress-bar { background: #e2e8f0 !important; }
+html[data-theme="light"] .pt-btn-sm { background: #f1f5f9 !important; color: #1e293b !important; border-color: rgba(15, 23, 42, 0.16) !important; }
+html[data-theme="light"] .pt-btn-sm:hover { background: #1863dc !important; color: #ffffff !important; }
+html[data-theme="light"] .pt-btn-del { background: #fff1f2 !important; color: #be123c !important; border-color: #fecdd3 !important; }
+html[data-theme="light"] .pt-btn-del:hover { background: #e11d48 !important; color: #ffffff !important; }
+
+html[data-theme="light"] .pt-badge-done { background: #d1fae5 !important; color: #065f46 !important; border-color: #6ee7b7 !important; }
+html[data-theme="light"] .pt-badge-progress { background: #dbeafe !important; color: #1e40af !important; border-color: #93c5fd !important; }
+html[data-theme="light"] .pt-badge-pending { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
+html[data-theme="light"] .pt-badge-hold { background: #ffe4e6 !important; color: #9f1239 !important; border-color: #fda4af !important; }
