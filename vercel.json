@@ -19,6 +19,8 @@
     { "source": "/display/", "destination": "/display/index.html" },
     { "source": "/pdf", "destination": "/pdf/index.html" },
     { "source": "/pdf/", "destination": "/pdf/index.html" },
-    { "source": "/pdf-editor", "destination": "/pdf/index.html" }
+    { "source": "/pdf-editor", "destination": "/pdf/index.html" },
+    { "source": "/tracker", "destination": "/tracker/index.html" },
+    { "source": "/tracker/", "destination": "/tracker/index.html" }
   ]
 }

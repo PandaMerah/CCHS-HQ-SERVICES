@@ -560,13 +560,14 @@ async function hydrateFromFirebaseIfNeeded(baseState) {
     return baseState;
   }
 
-  const [fbRoomsRaw, fbBookingsRaw, fbConfigRaw, fbDepartmentsRaw, fbRemoteDisplayRaw, fbHistoryRaw] = await Promise.all([
+  const [fbRoomsRaw, fbBookingsRaw, fbConfigRaw, fbDepartmentsRaw, fbRemoteDisplayRaw, fbHistoryRaw, fbProjectTrackerRaw] = await Promise.all([
     fetchFirebaseNode('rooms', 2500),
     fetchFirebaseNode('bookings', 2500),
     fetchFirebaseNode('config', 2500),
     fetchFirebaseNode('departments', 2500),
     fetchFirebaseNode('remoteDisplay', 2500),
-    fetchFirebaseNode('history', 2500)
+    fetchFirebaseNode('history', 2500),
+    fetchFirebaseNode('projectTracker', 2500)
   ]);
 
   let hydratedAny = false;
@@ -622,6 +623,11 @@ async function hydrateFromFirebaseIfNeeded(baseState) {
         ? fbRemoteDisplayRaw.slideControl
         : baseState.remoteDisplay.slideControl
     };
+    hydratedAny = true;
+  }
+
+  if (fbProjectTrackerRaw && typeof fbProjectTrackerRaw === 'object') {
+    baseState.projectTracker = fbProjectTrackerRaw;
     hydratedAny = true;
   }
 
@@ -729,6 +735,8 @@ function writeState(nextState, changedNode = null) {
     mirrorNodeToFirebase('remoteDisplay/slideControl', nextState.remoteDisplay.slideControl);
   } else if (changedNode === 'remoteDisplay/slideControl' && nextState.remoteDisplay) {
     mirrorNodeToFirebase('remoteDisplay/slideControl', nextState.remoteDisplay.slideControl);
+  } else if (changedNode === 'projectTracker' && nextState.projectTracker) {
+    mirrorNodeToFirebase('projectTracker', nextState.projectTracker);
   }
 }
 

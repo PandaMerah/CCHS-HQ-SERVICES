@@ -665,6 +665,13 @@ function mergeIncomingState(incomingRaw, options = {}) {
     next.bookings = currentState.bookings;
   }
 
+  // Monotonic projectTracker timestamp protection against stale poll/seed snapshots
+  const localPtTs = Number(currentState?.projectTracker?.updatedAt) || 0;
+  const incomingPtTs = Number(next?.projectTracker?.updatedAt) || 0;
+  if ((recentMutation || localPtTs > incomingPtTs) && currentState?.projectTracker && localPtTs > 0) {
+    next.projectTracker = currentState.projectTracker;
+  }
+
   normalizeSlideControl(next);
   return next;
 }

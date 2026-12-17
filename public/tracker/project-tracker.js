@@ -1,7 +1,7 @@
 // Interactive HQ Project & IT Device Request Tracker + Gantt Chart + ExcelJS Export
-// Synced with Google Firebase Realtime Database via cloud-store.js
+// Dedicated Admin-Only Page Module — Synced with Google Firebase Realtime Database
 
-import { saveProjectTracker } from "../shared/cloud-store.js";
+import { saveProjectTracker } from "/shared/cloud-store.js";
 
 export const TRACKER_TABS = [
   { key: "hqProjects", label: "HQ Projects", sheetName: "HQ PROJECT TASK TRACKER", kind: "hq", headerRow: 7 },
@@ -13,17 +13,18 @@ export const TRACKER_TABS = [
 ];
 
 const HQ_STAGES = [
-  { field: "comparisonStart", label: "1. Model & Features Comparison", durationDays: 7, color: "#38bdf8" },
-  { field: "compatibilityStart", label: "2. Check Compatibility", durationDays: 7, color: "#818cf8" },
-  { field: "finaliseStart", label: "3. Finalise Brand & Model", durationDays: 7, color: "#a78bfa" },
-  { field: "quotationCompareStart", label: "4. 3-Vendor Quotation Compare", durationDays: 7, color: "#f472b6" },
-  { field: "quotationApprovalStart", label: "5. Quotation Approval", durationDays: 7, color: "#fb923c" },
-  { field: "purchaseOrderStart", label: "6. Purchase Order (PO)", durationDays: 7, color: "#facc15" },
-  { field: "deliveryOrderStart", label: "7. Delivery Order (DO)", durationDays: 14, color: "#34d399" },
-  { field: "setupTestingStart", label: "8. Setup, Install & Testing", durationDays: 14, color: "#10b981" }
+  { field: "comparisonStart", label: "1. Model & Features Comparison (1w)", durationDays: 7, color: "#38bdf8" },
+  { field: "compatibilityStart", label: "2. Check Compatibility (1w)", durationDays: 7, color: "#818cf8" },
+  { field: "finaliseStart", label: "3. Finalise Brand & Model (1w)", durationDays: 7, color: "#a78bfa" },
+  { field: "quotationCompareStart", label: "4. 3-Vendor Quotation Compare (1w)", durationDays: 7, color: "#f472b6" },
+  { field: "quotationApprovalStart", label: "5. Quotation Approval (1w)", durationDays: 7, color: "#fb923c" },
+  { field: "purchaseOrderStart", label: "6. Purchase Order (1w)", durationDays: 7, color: "#facc15" },
+  { field: "deliveryOrderStart", label: "7. Delivery Order (2w)", durationDays: 14, color: "#34d399" },
+  { field: "setupTestingStart", label: "8. Setup, Install & Testing (2w)", durationDays: 14, color: "#10b981" }
 ];
 
 let trackerState = null;
+let lastStateSignature = "";
 let activeTabKey = "hqProjects";
 let viewMode = "split"; // 'split' | 'gantt' | 'table'
 let filterSearch = "";
@@ -65,14 +66,18 @@ function parseDateMs(str) {
   return null;
 }
 
-function toIsoDate(str) {
-  const ms = parseDateMs(str);
-  if (ms === null) return "";
+function msToIsoDate(ms) {
   const d = new Date(ms);
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, "0");
   const day = String(d.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+function toIsoDate(str) {
+  const ms = parseDateMs(str);
+  if (ms === null) return "";
+  return msToIsoDate(ms);
 }
 
 function formatShortDate(ms) {
@@ -130,12 +135,12 @@ function showToast(msg, isError = false) {
   el.textContent = msg;
   el.style.display = "block";
   el.style.background = isError ? "rgba(244, 63, 94, 0.2)" : "rgba(16, 185, 129, 0.2)";
-  el.style.borderColor = isError ? "rgba(244, 63, 94, 0.5)" : "rgba(16, 185, 129, 0.5)";
+  el.style.border = isError ? "1px solid rgba(244, 63, 94, 0.5)" : "1px solid rgba(16, 185, 129, 0.5)";
   el.style.color = isError ? "#fda4af" : "#6ee7b7";
   clearTimeout(el._timer);
   el._timer = setTimeout(() => {
     el.style.display = "none";
-  }, 3200);
+  }, 3400);
 }
 
 function computeSummaryStats() {
@@ -182,6 +187,12 @@ function renderTabs() {
       renderAll();
     });
   });
+
+  const addBtn = document.getElementById("ptBtnAddTask");
+  if (addBtn) {
+    const tab = getTabConfig();
+    addBtn.textContent = `➕ Add to ${tab.label}`;
+  }
 }
 
 function renderSummaryKpis() {
@@ -191,24 +202,24 @@ function renderSummaryKpis() {
   const pct = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
   el.innerHTML = `
     <div class="pt-kpi-card">
-      <div class="pt-kpi-label">Total Tracked Items</div>
+      <div class="pt-kpi-label">Total Tracked Tasks</div>
       <div class="pt-kpi-value">${stats.total}</div>
-      <div class="pt-kpi-sub">${stats.units} total units / projects</div>
+      <div class="pt-kpi-sub">${stats.units} total units / projects across 6 tabs</div>
     </div>
     <div class="pt-kpi-card pt-kpi-emerald">
       <div class="pt-kpi-label">Completed (Done)</div>
       <div class="pt-kpi-value">${stats.done}</div>
-      <div class="pt-kpi-sub">${pct}% overall completion</div>
+      <div class="pt-kpi-sub">${pct}% overall completion rate</div>
     </div>
     <div class="pt-kpi-card pt-kpi-blue">
       <div class="pt-kpi-label">In Progress</div>
       <div class="pt-kpi-value">${stats.inProgress}</div>
-      <div class="pt-kpi-sub">Active procurement / setup</div>
+      <div class="pt-kpi-sub">Active procurement, setup, or testing</div>
     </div>
     <div class="pt-kpi-card pt-kpi-amber">
       <div class="pt-kpi-label">Pending / On Hold</div>
       <div class="pt-kpi-value">${stats.pending}</div>
-      <div class="pt-kpi-sub">Awaiting approval or start</div>
+      <div class="pt-kpi-sub">Awaiting approval or start date</div>
     </div>
   `;
 }
@@ -240,13 +251,12 @@ function renderGantt() {
   if (items.length === 0) {
     container.innerHTML = `
       <div class="pt-gantt-empty">
-        No tasks match the current filter in <strong>${esc(tab.label)}</strong>. Click <strong>+ Add Task</strong> to create one.
+        No tasks match the current filter in <strong>${esc(tab.label)}</strong>. Click <strong>➕ Add to ${esc(tab.label)}</strong> to add one.
       </div>
     `;
     return;
   }
 
-  // Collect all date bounds
   const DAY_MS = 86400000;
   let minMs = Infinity;
   let maxMs = -Infinity;
@@ -259,7 +269,6 @@ function renderGantt() {
         const sMs = parseDateMs(item[stg.field]);
         if (sMs !== null) {
           let eMs = null;
-          // End at next stage's start date if available, else durationDays
           for (let j = idx + 1; j < HQ_STAGES.length; j++) {
             const nextMs = parseDateMs(item[HQ_STAGES[j].field]);
             if (nextMs !== null && nextMs > sMs) {
@@ -288,7 +297,6 @@ function renderGantt() {
         }
       }
     } else {
-      // Request tracker 4-stage timeline
       const reqMs = parseDateMs(item.requestOrderDate);
       const appMs = parseDateMs(item.approvalDate);
       const ordMs = parseDateMs(item.itemOrderPrepareDate);
@@ -345,7 +353,7 @@ function renderGantt() {
   const showToday = todayPct >= 0 && todayPct <= 100;
 
   const legendHtml = tab.kind === "hq"
-    ? HQ_STAGES.map(s => `<span class="pt-legend-item"><span class="pt-legend-dot" style="background:${s.color};"></span>${esc(s.label.replace(/^\d+\.\s*/, ""))}</span>`).join("")
+    ? HQ_STAGES.map(s => `<span class="pt-legend-item"><span class="pt-legend-dot" style="background:${s.color};"></span>${esc(s.label.replace(/^\d+\.\s*/, "").replace(/\s*\(\dw\)$/, ""))}</span>`).join("")
     : `
       <span class="pt-legend-item"><span class="pt-legend-dot" style="background:#f59e0b;"></span>Request & Approval</span>
       <span class="pt-legend-item"><span class="pt-legend-dot" style="background:#3b82f6;"></span>Order / Prepare</span>
@@ -364,8 +372,8 @@ function renderGantt() {
 
     const barsHtml = segments.map(seg => {
       const left = Math.max(0, ((seg.startMs - minMs) / totalSpan) * 100);
-      const width = Math.max(1.2, ((seg.endMs - seg.startMs) / totalSpan) * 100);
-      const tip = `${seg.label}: ${formatShortDate(seg.startMs)} → ${formatShortDate(seg.endMs)}`;
+      const width = Math.max(1.4, ((seg.endMs - seg.startMs) / totalSpan) * 100);
+      const tip = `${seg.label}: ${formatShortDate(seg.startMs)} → ${formatShortDate(seg.endMs)} (Click row to edit)`;
       return `<div class="pt-gantt-seg" style="left:${left.toFixed(2)}%; width:${width.toFixed(2)}%; background:${seg.color};" title="${esc(tip)}"></div>`;
     }).join("");
 
@@ -380,7 +388,7 @@ function renderGantt() {
         </div>
         <div class="pt-gantt-track">
           ${showToday ? `<div class="pt-gantt-today" style="left:${todayPct.toFixed(2)}%;"></div>` : ""}
-          ${barsHtml || `<span class="pt-gantt-nodate">No dates set</span>`}
+          ${barsHtml || `<span class="pt-gantt-nodate">No dates set — click to add dates</span>`}
         </div>
       </div>
     `;
@@ -388,11 +396,11 @@ function renderGantt() {
 
   container.innerHTML = `
     <div class="pt-gantt-header">
-      <div style="font-weight:800; font-size:0.86rem; color:var(--cc-sky);">📊 Interactive Gantt Timeline — ${esc(tab.label)}</div>
+      <div style="font-weight:800; font-size:0.88rem; color:var(--cc-sky);">📊 Interactive Gantt Progress Chart — ${esc(tab.label)} <span style="font-weight:500; font-size:0.76rem; color:var(--cc-muted);">(Click any row to update dates or status)</span></div>
       <div class="pt-legend">${legendHtml}</div>
     </div>
     <div class="pt-gantt-ruler">
-      <div class="pt-gantt-label-head">Task / Location</div>
+      <div class="pt-gantt-label-head">Project / Request</div>
       <div class="pt-gantt-ticks">
         ${ticks.map((t, idx) => `<span class="pt-tick" style="left:${t.pct}%; transform:translateX(${idx === ticks.length - 1 ? "-100%" : idx === 0 ? "0%" : "-50%"});">${esc(t.label)}</span>`).join("")}
         ${showToday ? `<span class="pt-today-pill" style="left:${todayPct.toFixed(2)}%;">Today</span>` : ""}
@@ -457,14 +465,14 @@ function renderTable() {
                   <td><strong>${esc(item.hq)}</strong></td>
                   <td>${esc(item.itemList)}</td>
                   <td><span class="pt-type-pill">${esc(item.requestReplace)}</span></td>
-                  <td>${esc(formatDotDate(item.startDate))}</td>
+                  <td>${esc(formatDotDate(item.startDate) || "—")}</td>
                   <td>
                     <div class="pt-progress-mini">
                       <div class="pt-progress-bar"><span style="width:${Math.round((filledStages / HQ_STAGES.length) * 100)}%;"></span></div>
                       <small>${filledStages}/${HQ_STAGES.length} stages</small>
                     </div>
                   </td>
-                  <td>${esc(formatDotDate(item.completionDeadline))}</td>
+                  <td>${esc(formatDotDate(item.completionDeadline) || "—")}</td>
                   <td><strong>${esc(item.assignProject || "—")}</strong></td>
                   <td>
                     <select class="pt-status-select ${getStatusBadgeClass(st)}" data-id="${esc(item.id)}">
@@ -475,8 +483,8 @@ function renderTable() {
                     </select>
                   </td>
                   <td style="text-align:right; white-space:nowrap;">
-                    <button type="button" class="pt-btn-sm" data-edit="${esc(item.id)}">Edit</button>
-                    <button type="button" class="pt-btn-sm pt-btn-del" data-del="${esc(item.id)}">Del</button>
+                    <button type="button" class="pt-btn-sm" data-edit="${esc(item.id)}">✎ Edit</button>
+                    <button type="button" class="pt-btn-sm pt-btn-del" data-del="${esc(item.id)}">Delete</button>
                   </td>
                 </tr>
               `;
@@ -517,7 +525,7 @@ function renderTable() {
                   <td>${esc(item.itemList)}</td>
                   <td>${esc(item.quantity || 1)}</td>
                   <td><span class="pt-type-pill">${esc(item.requestReplace)}</span></td>
-                  <td>${esc(formatDotDate(item.requestOrderDate))}</td>
+                  <td>${esc(formatDotDate(item.requestOrderDate) || "—")}</td>
                   <td>${esc(item.approvalStatus || "—")}${item.approvalDate ? `<br><small style="color:var(--cc-muted);">${esc(formatDotDate(item.approvalDate))}</small>` : ""}</td>
                   <td>${esc(item.itemStock || "—")}</td>
                   <td>${esc(formatDotDate(item.deliveryDate) || "—")}</td>
@@ -531,8 +539,8 @@ function renderTable() {
                     </select>
                   </td>
                   <td style="text-align:right; white-space:nowrap;">
-                    <button type="button" class="pt-btn-sm" data-edit="${esc(item.id)}">Edit</button>
-                    <button type="button" class="pt-btn-sm pt-btn-del" data-del="${esc(item.id)}">Del</button>
+                    <button type="button" class="pt-btn-sm" data-edit="${esc(item.id)}">✎ Edit</button>
+                    <button type="button" class="pt-btn-sm pt-btn-del" data-del="${esc(item.id)}">Delete</button>
                   </td>
                 </tr>
               `;
@@ -564,11 +572,20 @@ function renderAll() {
   renderTable();
 }
 
+function computeSignature(pt) {
+  if (!pt) return "";
+  const copy = { ...pt };
+  delete copy.updatedAt;
+  return JSON.stringify(copy);
+}
+
 async function persistTracker(nextTracker, toastMsg) {
-  trackerState = nextTracker;
+  const stamped = { ...nextTracker, updatedAt: Date.now() };
+  trackerState = stamped;
+  lastStateSignature = computeSignature(stamped);
   renderAll();
   try {
-    await saveProjectTracker(nextTracker);
+    await saveProjectTracker(stamped);
     if (toastMsg) showToast(toastMsg);
   } catch (err) {
     showToast("Saved locally (Firebase sync pending)", true);
@@ -587,9 +604,12 @@ async function updateItemStatus(itemId, newStatus) {
 
 async function deleteItem(itemId) {
   if (!trackerState) return;
+  const target = getActiveList().find(i => i.id === itemId);
+  const label = target ? (target.itemList || target.staffName || "this item") : "this item";
+  if (!window.confirm(`Remove "${label}" from ${getTabConfig().label}?`)) return;
   const list = getActiveList().filter(i => i.id !== itemId).map((item, idx) => ({ ...item, no: idx + 1 }));
   const next = { ...trackerState, [activeTabKey]: list };
-  await persistTracker(next, "Task removed & synced to Firebase.");
+  await persistTracker(next, "Task deleted & synced to Firebase.");
 }
 
 function openAddModal() {
@@ -604,6 +624,25 @@ function openEditModal(itemId) {
   openTaskModal(item);
 }
 
+function autoFillHqStagesFromStartDate() {
+  const startInput = document.getElementById("ptF_startDate");
+  if (!startInput || !startInput.value) {
+    showToast("Select a Start Date first to auto-fill timeline stages.", true);
+    return;
+  }
+  const DAY_MS = 86400000;
+  let cursorMs = parseDateMs(startInput.value);
+  if (cursorMs === null) return;
+
+  for (const stg of HQ_STAGES) {
+    const el = document.getElementById(`ptF_${stg.field}`);
+    if (el) el.value = msToIsoDate(cursorMs);
+    cursorMs += stg.durationDays * DAY_MS;
+  }
+  const dlEl = document.getElementById("ptF_completionDeadline");
+  if (dlEl) dlEl.value = msToIsoDate(cursorMs);
+}
+
 function openTaskModal(item) {
   const modal = document.getElementById("ptTaskModal");
   const titleEl = document.getElementById("ptModalTitle");
@@ -612,34 +651,35 @@ function openTaskModal(item) {
 
   const tab = getTabConfig();
   const isEdit = Boolean(item);
-  titleEl.textContent = `${isEdit ? "✎ Edit" : "➕ Add"} — ${tab.label}`;
+  titleEl.textContent = `${isEdit ? "✎ Update Task" : "➕ Add New Task"} — ${tab.label}`;
 
   if (tab.kind === "hq") {
+    const todayIso = new Date().toISOString().slice(0, 10);
     const d = item || {
-      hq: "", itemList: "", requestReplace: "REPLACE", startDate: "",
+      hq: "", itemList: "", requestReplace: "REPLACE", startDate: todayIso,
       comparisonStart: "", compatibilityStart: "", finaliseStart: "",
       quotationCompareStart: "", quotationApprovalStart: "", purchaseOrderStart: "",
       deliveryOrderStart: "", setupTestingStart: "", completionDeadline: "",
-      assignProject: "", status: "Pending"
+      assignProject: "", status: "In Progress"
     };
     bodyEl.innerHTML = `
       <div class="form-grid">
-        <div class="form-field"><label>HQ / Category *</label><input type="text" id="ptF_hq" value="${esc(d.hq)}" placeholder="e.g. NETWORKING" required /></div>
-        <div class="form-field"><label>Item List *</label><input type="text" id="ptF_itemList" value="${esc(d.itemList)}" placeholder="e.g. FIREWALL" required /></div>
+        <div class="form-field"><label>HQ / Department *</label><input type="text" id="ptF_hq" value="${esc(d.hq)}" placeholder="e.g. NETWORKING / TELEPHONE" required /></div>
+        <div class="form-field"><label>Item List *</label><input type="text" id="ptF_itemList" value="${esc(d.itemList)}" placeholder="e.g. FIREWALL / IP TELEPHONE" required /></div>
       </div>
       <div class="form-grid">
         <div class="form-field">
           <label>Request / Replace</label>
           <select id="ptF_requestReplace">
-            <option value="REPLACE" ${d.requestReplace === "REPLACE" ? "selected" : ""}>REPLACE</option>
-            <option value="REQUEST" ${d.requestReplace === "REQUEST" ? "selected" : ""}>REQUEST</option>
+            <option value="REPLACE" ${String(d.requestReplace).toUpperCase() === "REPLACE" ? "selected" : ""}>REPLACE</option>
+            <option value="REQUEST" ${String(d.requestReplace).toUpperCase() === "REQUEST" ? "selected" : ""}>REQUEST</option>
           </select>
         </div>
         <div class="form-field"><label>Assign Project</label><input type="text" id="ptF_assignProject" value="${esc(d.assignProject)}" placeholder="e.g. WYNN / RIZAN" /></div>
       </div>
       <div class="form-grid">
         <div class="form-field"><label>Start Date</label><input type="date" id="ptF_startDate" value="${esc(toIsoDate(d.startDate))}" /></div>
-        <div class="form-field"><label>Completion Deadline</label><input type="date" id="ptF_completionDeadline" value="${esc(toIsoDate(d.completionDeadline))}" /></div>
+        <div class="form-field"><label>Dateline Completion Total</label><input type="date" id="ptF_completionDeadline" value="${esc(toIsoDate(d.completionDeadline))}" /></div>
       </div>
       <div class="form-field">
         <label>Project Status</label>
@@ -650,7 +690,10 @@ function openTaskModal(item) {
           <option value="On Hold" ${normalizeStatus(d.status, d) === "On Hold" ? "selected" : ""}>On Hold</option>
         </select>
       </div>
-      <div style="font-size:0.78rem; font-weight:800; color:var(--cc-sky); text-transform:uppercase; margin:12px 0 8px;">Timeline Process Stage Start Dates</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:14px 0 10px; padding-top:10px; border-top:1px solid var(--cc-border);">
+        <span style="font-size:0.78rem; font-weight:800; color:var(--cc-sky); text-transform:uppercase;">Timeline Process Stage Start Dates</span>
+        <button type="button" id="ptBtnAutofillStages" class="btn-top" style="font-size:0.75rem; padding:5px 10px;">⚡ Auto-fill Dates from Start Date</button>
+      </div>
       <div class="form-grid">
         ${HQ_STAGES.map(s => `
           <div class="form-field">
@@ -660,10 +703,12 @@ function openTaskModal(item) {
         `).join("")}
       </div>
     `;
+    document.getElementById("ptBtnAutofillStages")?.addEventListener("click", autoFillHqStagesFromStartDate);
   } else {
+    const todayIso = new Date().toISOString().slice(0, 10);
     const d = item || {
       staffName: "", hqClinic: "", itemList: "", quantity: 1, requestReplace: "REQUEST",
-      requestOrderDate: "", approvalStatus: "", approvalDate: "", itemStock: "",
+      requestOrderDate: todayIso, approvalStatus: "", approvalDate: "", itemStock: "",
       itemOrderPrepareDate: "", itemReceiveSetupDate: "", deliveryDate: "",
       status: "Pending", taskAssign: ""
     };
@@ -673,7 +718,7 @@ function openTaskModal(item) {
         <div class="form-field"><label>HQ / Clinic *</label><input type="text" id="ptF_hqClinic" value="${esc(d.hqClinic)}" placeholder="e.g. TRX / PMC SILIBIN" required /></div>
       </div>
       <div class="form-grid">
-        <div class="form-field"><label>Item List *</label><input type="text" id="ptF_itemList" value="${esc(d.itemList)}" placeholder="e.g. CPU / Laptop" required /></div>
+        <div class="form-field"><label>Item List *</label><input type="text" id="ptF_itemList" value="${esc(d.itemList)}" placeholder="e.g. CPU / Laptop / Printer" required /></div>
         <div class="form-field"><label>Quantity</label><input type="number" id="ptF_quantity" min="1" value="${esc(d.quantity || 1)}" /></div>
       </div>
       <div class="form-grid">
@@ -709,11 +754,11 @@ function openTaskModal(item) {
         </div>
       </div>
       <div class="form-grid">
-        <div class="form-field"><label>Item Order/Prepare Date</label><input type="date" id="ptF_itemOrderPrepareDate" value="${esc(toIsoDate(d.itemOrderPrepareDate))}" /></div>
-        <div class="form-field"><label>Item Receive & Setup Date</label><input type="date" id="ptF_itemReceiveSetupDate" value="${esc(toIsoDate(d.itemReceiveSetupDate))}" /></div>
+        <div class="form-field"><label>Item Order/Prepare Date (1w SLA)</label><input type="date" id="ptF_itemOrderPrepareDate" value="${esc(toIsoDate(d.itemOrderPrepareDate))}" /></div>
+        <div class="form-field"><label>Item Receive & Setup Date (1w SLA)</label><input type="date" id="ptF_itemReceiveSetupDate" value="${esc(toIsoDate(d.itemReceiveSetupDate))}" /></div>
       </div>
       <div class="form-grid">
-        <div class="form-field"><label>Delivery Date</label><input type="date" id="ptF_deliveryDate" value="${esc(toIsoDate(d.deliveryDate))}" /></div>
+        <div class="form-field"><label>Delivery Date (3-day SLA)</label><input type="date" id="ptF_deliveryDate" value="${esc(toIsoDate(d.deliveryDate))}" /></div>
         <div class="form-field">
           <label>Status</label>
           <select id="ptF_status">
@@ -728,11 +773,14 @@ function openTaskModal(item) {
   }
 
   modal.classList.add("show");
+  modal.style.display = "flex";
 }
 
 function closeTaskModal() {
   const modal = document.getElementById("ptTaskModal");
-  if (modal) modal.classList.remove("show");
+  if (!modal) return;
+  modal.classList.remove("show");
+  modal.style.display = "none";
 }
 
 async function handleTaskFormSubmit(e) {
@@ -784,15 +832,20 @@ async function handleTaskFormSubmit(e) {
     };
   }
 
-  if (editingItemId) {
+  const wasEdit = Boolean(editingItemId);
+  if (wasEdit) {
     const idx = list.findIndex(i => i.id === editingItemId);
     if (idx !== -1) list[idx] = payload;
   } else {
     list.push(payload);
   }
+  editingItemId = null;
 
   closeTaskModal();
-  await persistTracker({ ...trackerState, [tab.key]: list }, `${editingItemId ? "Updated" : "Added"} in ${tab.label} & saved to Firebase.`);
+  await persistTracker(
+    { ...trackerState, [tab.key]: list },
+    `${wasEdit ? "Task updated" : "New task added"} in ${tab.label} & saved to Firebase.`
+  );
 }
 
 // Export all 6 sheets to Excel (.xlsx) in the exact format of the uploaded workbook
@@ -979,6 +1032,7 @@ export function initProjectTrackerUI() {
   const formEl = document.getElementById("ptTaskForm");
   const closeBtn = document.getElementById("ptBtnCloseModal");
   const cancelBtn = document.getElementById("ptBtnCancelModal");
+  const modalBackdrop = document.getElementById("ptTaskModal");
 
   searchEl?.addEventListener("input", (e) => { filterSearch = e.target.value; renderGantt(); renderTable(); });
   assigneeEl?.addEventListener("change", (e) => { filterAssignee = e.target.value; renderGantt(); renderTable(); });
@@ -998,10 +1052,24 @@ export function initProjectTrackerUI() {
   formEl?.addEventListener("submit", handleTaskFormSubmit);
   closeBtn?.addEventListener("click", closeTaskModal);
   cancelBtn?.addEventListener("click", closeTaskModal);
+
+  modalBackdrop?.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeTaskModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeTaskModal();
+  });
 }
 
 export function updateProjectTrackerState(nextTracker) {
   if (!nextTracker) return;
+  const sig = computeSignature(nextTracker);
+  // Skip unnecessary DOM rebuilds on identical 1.5s background polls so open dropdowns/inputs aren't interrupted
+  if (trackerState && sig === lastStateSignature) {
+    trackerState = nextTracker;
+    return;
+  }
   trackerState = nextTracker;
+  lastStateSignature = sig;
   renderAll();
 }

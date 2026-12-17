@@ -38,7 +38,9 @@ const ROUTE_ALIASES = {
   '/display/': '/display/index.html',
   '/pdf': '/pdf/index.html',
   '/pdf/': '/pdf/index.html',
-  '/pdf-editor': '/pdf/index.html'
+  '/pdf-editor': '/pdf/index.html',
+  '/tracker': '/tracker/index.html',
+  '/tracker/': '/tracker/index.html'
 };
 
 function invokeServerlessHandler(handler, req, res) {
